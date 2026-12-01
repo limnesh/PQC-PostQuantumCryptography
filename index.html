@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="Post-quantum cryptography tutorial: NIST ML-KEM and ML-DSA, mathematical foundations, Python code and worked examples." name="description"/><title>Post-Quantum Cryptography — ML-KEM and ML-DSA | Project Report</title><style>
+:root{
+  --blue:#285b8e; --blue2:#3d6f9f; --red:#9f2f37; --ink:#1f2933; --muted:#657786;
+  --line:#9cc3df; --soft:#f4f8fb; --soft2:#eaf2f8; --paper:#fff; --page:#eef3f7;
+  --max:1080px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;background:var(--page)}
+body{margin:0;font-family:Georgia,"Times New Roman",serif;color:var(--ink);background:var(--page);line-height:1.48;font-size:17px}
+a{color:#1c5ea4;text-decoration:none} a:hover{text-decoration:underline}
+.web-page{width:min(var(--max),calc(100% - 28px));margin:24px auto 50px;background:var(--paper);box-shadow:0 7px 28px rgba(22,50,75,.12);border:1px solid #d6e2ea}
+.masthead{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:20px 32px 12px;border-bottom:2px solid var(--line)}
+.masthead img{width:310px;max-width:48%;height:auto;object-fit:contain;object-position:left center}
+.masthead .course{text-align:right;font-family:Arial,sans-serif;line-height:1.15}
+.masthead .course strong{display:block;color:var(--blue);font-size:19px}.masthead .course span{display:block;color:var(--red);font-size:15px;font-weight:700;margin-top:3px}
+.cover{padding:54px 55px 36px;text-align:center}
+.cover .kicker{color:#6d6d6d;letter-spacing:.06em;font-size:20px}.cover h1{font-size:42px;line-height:1.08;margin:14px auto 28px;max-width:880px;color:#111;font-weight:500}
+.cover .subtitle{font-size:22px;letter-spacing:.06em;color:#666;margin:0 0 14px}.cover .strap{font-size:18px;letter-spacing:.05em;color:#666;margin:0 0 35px}
+.info-table{width:100%;border-collapse:collapse;margin:0 auto;text-align:left;font-size:15.5px}.info-table th{background:var(--blue);color:#fff;padding:8px 10px;border:1px solid #274f77}.info-table td{padding:7px 10px;border:1px solid #8fa7ba}.info-table tr:nth-child(even) td{background:#f1f5f8}.info-table td:first-child{font-weight:700;width:28%}
+.toc-section{padding:34px 50px 42px;border-top:1px solid #dce8f0;border-bottom:1px solid #dce8f0;background:linear-gradient(180deg,#fbfdff,#f5f9fc)}
+.toc-section h2{font-size:32px;color:var(--blue);margin:0 0 5px}.toc-note{margin:0 0 20px;color:var(--muted);font-family:Arial,sans-serif;font-size:15px}
+.toc-list,.toc-sub{list-style:none;padding-left:0;margin:0}.toc-major{margin:.52em 0;font-weight:700}.toc-major>a{color:#263b4d}.toc-sub{padding:6px 0 2px 22px;font-weight:400;border-left:2px solid #d2e2ee;margin-top:5px}.toc-sub li{margin:.26em 0}.toc-sub a{color:#486579}
+#report-content{padding:38px 50px 70px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;color:var(--blue);font-weight:500;scroll-margin-top:18px;position:relative}h1{font-size:31px;line-height:1.18;margin:1.55em 0 .35em;border-top:1px solid #deebf3;padding-top:.55em}h1:first-child{margin-top:0;border-top:0;padding-top:0}h2{font-size:24px;line-height:1.2;margin:1.25em 0 .32em}h3{font-size:20px;margin:1.05em 0 .3em}.heading-anchor{font-family:Arial,sans-serif;font-size:.65em;color:#a9bdcb;margin-left:.35em;opacity:0}.section-heading:hover .heading-anchor{opacity:1;text-decoration:none}
+p{margin:.52em 0}.report-figure{text-align:center;margin:1.25em auto 1.55em}.report-figure img{display:block;width:var(--figure-width,100%);max-width:100%;height:auto;margin:0 auto;border-radius:2px}.report-figure figcaption{text-align:left;font-size:15.5px;font-weight:700;color:#284f78;margin:.45em auto 0;width:var(--figure-width,100%);max-width:100%}
+.table-caption{font-weight:700;color:#284f78;margin:1.1em 0 .2em}.table-wrap{overflow-x:auto;margin:.25em 0 1.25em;-webkit-overflow-scrolling:touch}.report-table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.28}.report-table th{background:var(--blue);color:#fff;font-weight:700}.report-table th,.report-table td{border:1px solid #7f9ab0;padding:6px 8px;vertical-align:top}.report-table tbody tr:nth-child(even) td{background:#f2f6f9}
+ul,ol{padding-left:1.65em}li{margin:.18em 0}.math.display{display:block;overflow-x:auto;text-align:center;margin:.8em 0}.math.inline{white-space:nowrap}math{font-size:1.06em}
+pre{overflow:auto;background:#f4f8f9;border-left:4px solid #9cb8ca;padding:14px 16px;font:14px/1.38 Consolas,"Liberation Mono",monospace;color:#1c2b34}code{font-family:Consolas,"Liberation Mono",monospace}
+blockquote{margin:1em 0;padding:.7em 1.1em;background:#f6f9fb;border-left:4px solid #96b7cf;color:#42596a}
+.web-footer{padding:18px 32px;border-top:2px solid var(--line);font-family:Arial,sans-serif;font-size:13px;color:#5e7281;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.top-link{position:fixed;right:22px;bottom:22px;width:43px;height:43px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:700 21px Arial;box-shadow:0 3px 12px rgba(0,0,0,.2);text-decoration:none}.top-link:hover{text-decoration:none;background:#174978}
+@media(max-width:760px){body{font-size:16px}.web-page{width:100%;margin:0;border:0;box-shadow:none}.masthead{padding:14px 18px}.masthead img{width:230px}.masthead .course strong{font-size:15px}.masthead .course span{font-size:12px}.cover{padding:36px 22px 28px}.cover h1{font-size:32px}.cover .subtitle{font-size:18px}.cover .strap{font-size:15px}.toc-section,#report-content{padding-left:22px;padding-right:22px}.info-table{font-size:13.5px}.report-table{font-size:13px}.report-figure figcaption{font-size:14px}h1{font-size:27px}h2{font-size:22px}}
+@media print{html,body{background:#fff}.web-page{width:100%;margin:0;border:0;box-shadow:none}.top-link{display:none}.masthead,.web-footer{break-inside:avoid}.report-figure,.table-wrap{break-inside:avoid}a{color:inherit}.toc-section{background:#fff}}
+
+/* Accessible reflowable report enhancements */
+:root{color-scheme:light}
+.cover{padding-bottom:26px}
+.report-chapter{scroll-margin-top:24px}
+.mathml-block,math[display="block"]{max-width:100%;overflow-x:auto;overflow-y:hidden}
+.report-figure img{object-fit:contain}
+.report-figure{break-inside:avoid}
+#report-content > h1:first-child{padding-top:0}
+.report-table th,.report-table td{overflow-wrap:anywhere}
+.report-table caption{caption-side:top;text-align:left;font-weight:700;color:#284f78;margin-bottom:8px}
+.toc-major>a:focus-visible,.toc-sub a:focus-visible,.heading-anchor:focus-visible{outline:3px solid #e7b851;outline-offset:3px}
+.toc-link-current{font-weight:700;color:#14466d!important}
+.toc-topbar{display:flex;justify-content:space-between;gap:1em;align-items:center;flex-wrap:wrap}
+.toc-topbar small{color:#63798b;font-family:Arial,sans-serif}
+#toc-filter{margin:12px 0 18px;display:block;padding:10px 12px;width:100%;max-width:440px;font:15px Arial,sans-serif;border:1px solid #9eb8cd;border-radius:5px;background:white}
+#toc-filter:focus{outline:2px solid #295b8c;outline-offset:1px}
+.toc-list a{display:inline-block;padding:2px 0}
+.toc-sub li.toc-hidden, .toc-major.toc-hidden{display:none}
+.back-to-contents{color:#6a88a0;font:12px Arial,sans-serif;margin-left:.6em;vertical-align:middle}
+.back-to-contents:hover{color:#1c5ea4}
+.report-figure figcaption{overflow-wrap:break-word}
+.report-figure img{height:auto;max-width:100%}
+.info-table{margin-top:20px}
+@media(max-width:760px){#toc-filter{max-width:none}}
+@media print{#toc-filter,.top-link,.back-to-contents{display:none!important}}
+
+.cover h1{max-width:900px}.cover .strap{letter-spacing:0;font-size:18px}.course{max-width:55%}.actions{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:24px auto 8px}.action{display:inline-block;padding:11px 17px;border-radius:5px;background:var(--blue);color:white;font:600 14px Arial;text-decoration:none}.action.secondary{background:white;color:var(--blue);border:1px solid var(--blue)}.action:hover{background:#174978;color:white;text-decoration:none}.note{font:14px/1.55 Arial;color:var(--muted)}.scope-note{border-left:4px solid var(--blue);padding:12px 16px;background:var(--soft);margin:18px 0}.lab{margin:1.15em 0 1.7em;border:1px solid #bbcfdf;border-radius:6px;overflow:hidden}.lab-title{padding:10px 14px;background:#eaf2f8;color:#244f79;font:600 14px Arial;letter-spacing:.02em}.lab summary{padding:12px 14px;cursor:pointer;font:600 14px Arial;color:#285b8e}.lab pre{margin:0;border-left:0;border-top:1px solid #d8e5ee;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.lab .output{background:#f7f9fb;padding:10px 14px}.lab .output pre{padding:8px 0;background:transparent;border:0}.lab .output strong{font:600 13px Arial;color:#285b8e}.equation{font-family:Cambria Math,Georgia,serif;background:#f6f9fc;text-align:center;padding:12px;font-size:21px;overflow-x:auto;border:1px solid #dbe7f0}.report-figure svg{width:100%;height:auto;display:block}.figure-note{font:13px Arial;color:#657786}.logo-fallback{font:700 21px Georgia;color:#9f2f37;display:none}.report-content table{width:100%}.report-content .math{overflow-x:auto}.smallcaps{font:700 12px Arial;letter-spacing:.12em;color:var(--blue)}.notebook-nav{font:13px Arial;margin:16px 0;color:var(--muted)}@media print{.actions,.lab summary{display:none}.lab details{display:block}.lab pre{font-size:10pt}.lab{break-inside:auto}}
+math{font-family:"Cambria Math","STIX Two Math",serif} .math.display{overflow-x:auto} @media(max-width:760px){.version-section{padding-left:22px!important;padding-right:22px!important}.lab-title span{float:none!important;display:block;margin-top:4px}.report-figure{overflow-x:auto}.report-figure svg{min-width:650px}}
+.author-panel{background:#f5f9fc;border:1px solid #d4e3ee;border-left:4px solid var(--blue);padding:20px 24px;margin:18px 0 24px}.author-panel .smallcaps{margin-bottom:12px}.author-links,.cover-links{font:14px/1.6 Arial,sans-serif}.author-links{border-top:1px solid #d4e3ee;margin-top:18px;padding-top:14px}.related-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}.related-card{border:1px solid #d4e3ee;background:#fbfdff;padding:17px 19px;display:flex;flex-direction:column;align-items:flex-start;break-inside:avoid}.related-card h3{font-size:19px;line-height:1.3;margin:0 0 7px}.related-card p{font-size:15px;color:#485c6b;flex:1;margin:0 0 13px}.related-card a{font:600 13px/1.5 Arial,sans-serif}.cover-links{margin:12px auto}.author-section{scroll-margin-top:18px}@media(max-width:650px){.related-grid{grid-template-columns:1fr}.author-panel{padding:15px}}@media print{.related-grid{display:block}.related-card{margin-bottom:8px}.author-panel{background:white}}
+</style></head><body><div class="web-page"><header class="masthead" id="top"><img alt="Indian Institute of Technology Delhi" onerror="if(!this.dataset.retry){this.dataset.retry='1';this.src='https://raw.githubusercontent.com/limnesh/PQC-PostQuantumCryptography/main/report-assets/iit-delhi-logo.png'}else{this.style.display='none';document.getElementById('logo-fallback').style.display='block'}" src="report-assets/iit-delhi-logo.png"/><span class="logo-fallback" id="logo-fallback">Indian Institute of Technology Delhi</span><div class="course"><strong>Post-Quantum Cryptography</strong><span>PGDACEQAI | Independent learning report</span></div></header><section class="cover"><div class="kicker">TECHNICAL STUDY REPORT</div><h1 id="report-title">Post-Quantum Cryptography<br/>ML-KEM and ML-DSA</h1><div class="subtitle">From mathematical foundations to working Python</div><div class="strap">NIST FIPS 203 and 204 · Lattice-based algorithms · Worked examples · Quantum resistance · Practical integration</div><table class="info-table"><thead><tr><th>INFORMATION</th><th>DETAIL</th></tr></thead><tbody><tr><td>Institution / programme context</td><td>IIT Delhi, Bharti School of Telecommunication Technology and Management · PGDACEQAI</td></tr><tr><td>Author</td><td><a href="#about-the-author">Limnesh Augustine</a></td></tr><tr><td>Report date</td><td>1 December 2026</td></tr><tr><td>Software</td><td>Python / Jupyter Notebook; optional OpenSSL 3.5+ and cryptography</td></tr><tr><td>Standards</td><td>FIPS 203 (ML-KEM), FIPS 204 (ML-DSA); supplementary FIPS 205 and HQC</td></tr><tr><td>Document status</td><td>Independent educational technical report, v1.1; not an institutional submission or endorsement</td></tr><tr><td>Source repository</td><td><a href="https://github.com/limnesh/PQC-PostQuantumCryptography">PQC-PostQuantumCryptography</a></td></tr><tr><td>Companion notebook</td><td><a href="https://github.com/limnesh/PQC-PostQuantumCryptography/blob/main/PQCNotebook_v1.0.ipynb">PQCNotebook_v1.0.ipynb</a> (GitHub main branch)</td></tr></tbody></table><div class="actions"><a class="action" href="https://github.com/limnesh/PQC-PostQuantumCryptography/blob/main/PQCNotebook_v1.0.ipynb" rel="noopener" target="_blank">View Jupyter notebook</a><a class="action" href="https://colab.research.google.com/github/limnesh/PQC-PostQuantumCryptography/blob/main/PQCNotebook_v1.0.ipynb" rel="noopener" target="_blank">Open in Google Colab</a><a class="action secondary" href="https://raw.githubusercontent.com/limnesh/PQC-PostQuantumCryptography/main/PQCNotebook_v1.0.ipynb" rel="noopener" target="_blank">Download / raw notebook</a></div><p class="cover-links"><a href="#about-the-author">About the author</a> · <a href="#related-projects">Other projects and references</a></p><p class="note">This report accompanies the Jupyter Notebook containing 38 cells, including 19 executable Python cells, providing step-by-step mathematical explanations, practical implementations, worked examples and experimental results for post-quantum cryptography.</p></section><section class="version-section" style="padding:10px 50px 28px"><h1 id="version-control">Version Control <a class="back-to-contents" href="#contents">↑ Contents</a></h1><div class="table-wrap"><table class="report-table"><thead><tr><th>Ver</th><th>Date</th><th>Revision description</th><th>Status</th></tr></thead><tbody><tr><td>1.0</td><td>01-Dec-2026</td><td>Detailed theory, worked examples, ML-KEM and ML-DSA implementation, optional interoperability and integration labs.</td><td>Educational</td></tr><tr><td>1.1</td><td>01-Dec-2026</td><td>Added related project references; technical content and notebook retained.</td><td>Educational</td></tr></tbody></table></div></section><nav aria-label="Table of contents" class="toc-section" id="contents"><div class="toc-topbar"><h2>Table of Contents</h2><small>Select a heading to jump to its section</small></div><input aria-label="Filter contents" id="toc-filter" placeholder="Find a section…" type="search"/><ul class="toc-list"><li class="toc-major"><a href="#version-control">Version Control</a></li><li class="toc-major"><a href="#abstract">Abstract</a></li><li class="toc-major"><a href="#objectives">Project objectives and scope</a></li><li class="toc-major"><a href="#1-what-changes-in-a-quantum-attack">1 · What changes in a quantum attack?</a><ul class="toc-sub"><li><a href="#worked-threat-model-a-recorded-replication-session">Worked threat model: a recorded replication session</a></li></ul></li><li class="toc-major"><a href="#2-lattices-and-noisy-equations">2 · Lattices and noisy equations</a><ul class="toc-sub"><li><a href="#step-by-step-why-the-unknown-error-matters">Step-by-step: why the unknown error matters</a></li><li><a href="#polynomial-rings-why-module-lwe-is-different">Polynomial rings (why Module-LWE is different)</a></li><li><a href="#worked-polynomial-multiplication">Worked polynomial multiplication</a></li><li><a href="#representation-and-dimensions">Representation and dimensions</a></li></ul></li><li class="toc-major"><a href="#3-ml-kem-two-parties-establish-a-256-bit-shared-secret">3 · ML-KEM: two parties establish a 256-bit shared secret</a><ul class="toc-sub"><li><a href="#3-1-toy-example-encryption-and-cancellation-of-noise">3.1 Toy example: encryption and cancellation of noise</a></li><li><a href="#manual-calculation-recover-one-bit-despite-noise">Manual calculation: recover one bit despite noise</a></li><li><a href="#3-2-full-size-python-arithmetic-and-encodings">3.2 Full-size Python arithmetic and encodings</a></li><li><a href="#compression-byte-encoding-and-sampling">Compression, byte encoding and sampling</a></li><li><a href="#3-3-k-pke-internal-encryption-component-fips-203-algorithms-13-15">3.3 K-PKE: internal encryption component (FIPS 203 algorithms 13–15)</a></li><li><a href="#why-decryption-works-in-the-polynomial-ring">Why decryption works in the polynomial ring</a></li><li><a href="#byte-accounting-for-ml-kem-768">Byte accounting for ML-KEM-768</a></li><li><a href="#3-4-kem-wrapper-chosen-ciphertext-protection-fips-203-algorithms-16-21">3.4 KEM wrapper: key generation, encapsulation and decapsulation (FIPS 203 algorithms 16–21)</a></li><li><a href="#important-distinction-from-older-kyber-descriptions">Important distinction from older Kyber descriptions</a></li><li><a href="#what-an-observer-can-see">What an observer can see</a></li><li><a href="#practical-experiment">Practical experiment</a></li><li><a href="#3-5-why-a-quantum-attacker-cannot-just-invert-the-public-key">3.5 Why a quantum attacker cannot just invert the public key</a></li><li><a href="#quantum-resistance-argument-and-limits">Quantum-resistance argument and limits</a></li></ul></li><li class="toc-major"><a href="#4-ml-dsa-prove-who-signed-a-message-not-hide-the-message">4 · ML-DSA: prove who signed a message, not hide the message</a><ul class="toc-sub"><li><a href="#4-1-a-deliberately-insecure-scalar-analogy">4.1 A deliberately insecure scalar analogy</a></li><li><a href="#numerical-signature-analogy">Numerical signature analogy</a></li><li><a href="#4-2-actual-ml-dsa-building-blocks">4.2 Actual ML-DSA building blocks</a></li><li><a href="#rounding-and-challenge-examples">Rounding and challenge examples</a></li><li><a href="#4-3-key-generation-fips-204-algorithms-1-and-6">4.3 Key generation (FIPS 204 algorithms 1 and 6)</a></li><li><a href="#key-generation-dimensions-and-storage">Key generation dimensions and storage</a></li><li><a href="#4-4-signing-fips-204-algorithms-2-and-7">4.4 Signing (FIPS 204 algorithms 2 and 7)</a></li><li><a href="#why-signing-may-retry">Why signing may retry</a></li><li><a href="#4-5-verification-fips-204-algorithms-3-and-8">4.5 Verification (FIPS 204 algorithms 3 and 8)</a></li><li><a href="#verification-algebra-worked-in-symbols">Verification algebra, worked in symbols</a></li></ul></li><li class="toc-major"><a href="#5-cross-check-against-an-independent-real-implementation">5 · Cross-check against an independent real implementation</a><ul class="toc-sub"><li><a href="#reproducing-the-interoperability-checks-on-windows">Reproducing the interoperability checks on Windows</a></li></ul></li><li class="toc-major"><a href="#6-combine-kem-signatures-aes-256-gcm">6 · Combine KEM + signatures + AES-256-GCM</a><ul class="toc-sub"><li><a href="#example-protecting-a-data-center-replication-block">Example: protecting a data-center replication block</a></li></ul></li><li class="toc-major"><a href="#7-other-nist-approaches-slh-dsa-and-hqc">7 · Other NIST approaches: SLH-DSA and HQC</a><ul class="toc-sub"><li><a href="#7-1-slh-dsa-fips-205-stateless-hash-based-signatures">7.1 SLH-DSA (FIPS 205): stateless hash-based signatures</a></li><li><a href="#merkle-tree-example">Merkle tree example</a></li><li><a href="#7-2-hqc-hamming-quasi-cyclic-key-encapsulation">7.2 HQC: Hamming Quasi-Cyclic key encapsulation</a></li><li><a href="#why-binary-decoding-is-a-different-assumption">Why binary decoding is a different assumption</a></li></ul></li><li class="toc-major"><a href="#8-compare-the-approaches-and-threats">8 · Compare the approaches and threats</a><ul class="toc-sub"><li><a href="#experiments-for-independent-study">Experiments for independent study</a></li><li><a href="#references-and-further-reading">References and further reading</a></li><li><a href="#engineering-checklist-for-migration">Engineering checklist for migration</a></li><li><a href="#conclusions">Conclusions</a></li></ul></li><li class="toc-major"><a href="#results">Consolidated results and interpretation</a></li><li class="toc-major"><a href="#further">Further work and reproducibility</a></li><li class="toc-major"><a href="#about-the-author">About the author — Limnesh Augustine</a></li><li class="toc-major"><a href="#related-projects">Other projects and references</a></li></ul></nav><main class="report-content" id="report-content"><h1 class="section-heading" id="abstract" tabindex="-1">Abstract<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h1><p>This report develops a practical understanding of NIST post-quantum cryptography through two complementary lattice-based algorithms: ML-KEM for establishing shared keys and ML-DSA for digital signatures. It begins with elementary modular arithmetic, then moves to standard-size polynomial arithmetic, key generation, encapsulation, decapsulation, signing and verification. Each experiment includes source code and saved results from the companion notebook. Supplemental sections discuss SLH-DSA, HQC, and an authenticated AES-GCM teaching example.</p><p>The study distinguishes computational quantum resistance from unconditional security, and educational Python code from a validated production implementation. The central question is how carefully designed noisy equations and controlled rounding let legitimate participants succeed while known attacks remain computationally expensive.</p>
+<h1 class="section-heading" id="objectives" tabindex="-1">Project objectives and scope<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h1><ul><li>Explain Shor and Grover attacks and the motivation for PQC.</li><li>Build the mathematical intuition for LWE and polynomial rings.</li><li>Trace all three ML-KEM and ML-DSA parameter sets and their internal variables.</li><li>Demonstrate valid exchange, tamper detection, signatures and interoperability with OpenSSL where available.</li><li>Compare PQC families and distinguish authentication, key establishment and encryption.</li></ul><p>NIST published FIPS 203, 204 and 205 on 13 August 2024. ML-KEM and ML-DSA are implemented in detail here. SLH-DSA has a supplementary hash-tree example and optional native signature demonstration; HQC is illustrated with a toy code-based example, not a full implementation.</p><div class="scope-note"><strong>Companion notebook:</strong> open the source on GitHub, launch it in Colab, or download it for local Jupyter. Run from the first cell in order. Core code uses the Python standard library. Optional AES-GCM uses <code>cryptography</code>; optional native tests require compatible OpenSSL. Printed values are disposable teaching keys, never production secrets.</div>
+<h1 class="section-heading" id="1-what-changes-in-a-quantum-attack" tabindex="-1">1 · What changes in a quantum attack?<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h1>
+<p>RSA relies on integer factorization; Diffie–Hellman and elliptic-curve systems rely on discrete logarithms. Shor's algorithm can solve these problems in polynomial time on a sufficiently large fault-tolerant quantum computer. A public RSA or ECDH key could then reveal the corresponding secret. Recorded traffic may be decrypted later (harvest now, decrypt later).</p>
+<p>Grover's algorithm is different: for an ideal unstructured search over <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>b</mi></msup><annotation encoding="application/x-tex">2^b</annotation></semantics></math> candidates it needs roughly <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>b</mi><mi>/</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">2^{b/2}</annotation></semantics></math> oracle queries, not necessarily that many seconds or elementary gates. AES-256 therefore retains a large generic search margin; actual quantum implementation costs matter. Hash collision search has different complexity from preimage search. Lattice attacks have their own algorithms and costs; do <strong>not</strong> simply halve a lattice security category.</p>
+<p>ML-KEM and ML-DSA do not rely on factoring or discrete logs. No known efficient quantum algorithm solves their underlying structured lattice problems at the selected parameters. This is evidence-based computational security, not a proof against every future quantum algorithm. Unlike QKD, PQC uses ordinary classical communication and cannot physically detect eavesdropping.</p>
+<h3 class="section-heading" id="worked-threat-model-a-recorded-replication-session" tabindex="-1">Worked threat model: a recorded replication session<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>Suppose an adversary records an RSA- or ECDH-based session today, including the public handshake and encrypted application records. If the handshake secret can later be recovered with Shor's algorithm and the recorded transcript is sufficient to reconstruct the session key, the symmetric traffic can be exposed. Merely changing AES-128 to AES-256 does not remove that weakness. With an authenticated ML-KEM-based handshake, the adversary instead faces a structured noisy-lattice problem; authentication must also be quantum resistant. Neither approach protects a stolen endpoint key or compromised application.</p>
+<div class="table-wrap"><table class="report-table">
+<thead>
+<tr>
+<th>Threat</th>
+<th>Classical public-key system</th>
+<th>PQC response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Factoring RSA modulus</td>
+<td>Shor can efficiently factor on a sufficiently capable quantum computer</td>
+<td>Replace vulnerable key establishment and signatures</td>
+</tr>
+<tr>
+<td>ECC discrete logarithm</td>
+<td>Shor can recover private scalar</td>
+<td>ML-KEM and ML-DSA do not use discrete logs</td>
+</tr>
+<tr>
+<td>Brute-force symmetric key</td>
+<td>Grover gives quadratic ideal query speedup</td>
+<td>AES-256 provides a large generic-search margin</td>
+</tr>
+<tr>
+<td>Active MITM</td>
+<td>Key substitution if unauthenticated</td>
+<td>Bind KEM keys to trusted identities and transcript</td>
+</tr>
+</tbody>
+</table></div>
+<p>The notebook's RSA and Grover examples illustrate the mathematical distinction, not a quantum circuit or a prediction of attack dates.</p>
+<section class="lab" id="cell-2"><div class="lab-title">PYTHON LAB 01 · Quantum threat: brute-force scaling and factorization <span style="float:right;font-weight:400">Notebook cell 3</span></div><details><summary>View executable Python code</summary><pre><code>from hashlib import sha3_256, sha3_512, shake_128, shake_256
+from secrets import token_bytes
+from hmac import compare_digest
+from itertools import product
+from random import Random
+from collections import Counter
+from time import perf_counter
+
+for b in (128, 192, 256):
+    print(f'{b}-bit ideal search: classical ~2^{b}, Grover ~2^{b//2} oracle calls')
+# Small RSA illustration, not a quantum simulation
+p, r = 11, 17
+N_rsa = p*r
+print('Public modulus:', N_rsa, 'factors:', [(i,N_rsa//i) for i in range(2, N_rsa) if N_rsa%i==0][:2])</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>128-bit ideal search: classical ~2^128, Grover ~2^64 oracle calls
+192-bit ideal search: classical ~2^192, Grover ~2^96 oracle calls
+256-bit ideal search: classical ~2^256, Grover ~2^128 oracle calls
+Public modulus: 187 factors: [(11, 17), (17, 11)]
+</pre></div></section>
+<h1 class="section-heading" id="2-lattices-and-noisy-equations" tabindex="-1">2 · Lattices and noisy equations<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h1>
+<p>A lattice is the set of integer combinations of basis vectors. Short-vector problems ask for unusually short nonzero vectors; decoding problems ask for a nearby lattice point. The real algorithms use high-dimensional algebraically structured lattices. A two-dimensional drawing is only intuition.</p>
+<p>Ordinary modular equation: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>a</mi><mi>s</mi><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>q</mi></mrow></mrow><annotation encoding="application/x-tex">t=as\bmod q</annotation></semantics></math>. If <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> is invertible, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msup><mi>a</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup><mi>t</mi><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>q</mi></mrow></mrow><annotation encoding="application/x-tex">s=a^{-1}t\bmod q</annotation></semantics></math>. Learning With Errors instead publishes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>a</mi><mi>s</mi><mo>+</mo><mi>e</mi><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mi>q</mi></mrow></mrow><annotation encoding="application/x-tex">t=as+e\bmod q</annotation></semantics></math>, where <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math> is small but unknown. Many noisy equations constrain the same secret. In vector notation <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐭</mi><mo>=</mo><mi>A</mi><mi>𝐬</mi><mo>+</mo><mi>𝐞</mi><mrow><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mi>q</mi><mo form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">\mathbf t=A\mathbf s+\mathbf e\pmod q</annotation></semantics></math>. Removing noise makes linear algebra useful; adding hidden noise prevents directly solving the exact equations.</p>
+<p>Example: <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>17</mn><mo>,</mo><mi>a</mi><mo>=</mo><mn>7</mn><mo>,</mo><mi>s</mi><mo>=</mo><mn>5</mn><mo>,</mo><mi>e</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q=17,a=7,s=5,e=1</annotation></semantics></math>. Then <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">t=2</annotation></semantics></math> because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>36</mn><mrow><mspace width="0.222em"></mspace><mo>mod</mo><mspace width="0.222em"></mspace><mn>17</mn></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">36\bmod17=2</annotation></semantics></math>. The modular inverse of 7 is 5; ignoring the noise gives 10, not 5.</p>
+<h3 class="section-heading" id="step-by-step-why-the-unknown-error-matters" tabindex="-1">Step-by-step: why the unknown error matters<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>Given a=7, q=17, s=5 and e=1, Alice calculates t=(7×5+1) mod 17=2. Eve sees only (7,2). With no error, the inverse of 7 is 5 since 7×5=35≡1 mod 17. Therefore Eve's noise-free guess is 5×2 mod 17=10, which is wrong. If Eve tries secret 5, she obtains residual (2−7×5) mod 17=1, a plausible small error. Many candidates are possible with just one equation. With more samples, she can test whether all residuals are small. In the toy search the candidate space is tiny, but the full scheme has a structured, high-dimensional lattice; exhaustive enumeration is not realistic. Lattice reduction is more sophisticated than guessing, which is why concrete parameters are chosen against known attacks.</p>
+<div class="table-wrap"><table class="report-table">
+<thead>
+<tr>
+<th>Object</th>
+<th>Toy scalar</th>
+<th>Module-LWE (ML-KEM-768)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modulus</td>
+<td>17</td>
+<td>3329</td>
+</tr>
+<tr>
+<td>Secret</td>
+<td>one small integer</td>
+<td>3 polynomials of 256 coefficients</td>
+</tr>
+<tr>
+<td>Public A</td>
+<td>one number</td>
+<td>3×3 polynomial matrix from public seed</td>
+</tr>
+<tr>
+<td>Error</td>
+<td>one small number</td>
+<td>3 small error polynomials</td>
+</tr>
+<tr>
+<td>Public t</td>
+<td>one residue</td>
+<td>3 noisy product polynomials</td>
+</tr>
+</tbody>
+</table></div>
+<p>The secret coefficients are not independent uniform key bits; 768 coefficients does not mean 768 bits of security.</p>
+<section class="lab" id="cell-4"><div class="lab-title">PYTHON LAB 02 · Modular arithmetic and lattice points <span style="float:right;font-weight:400">Notebook cell 5</span></div><details><summary>View executable Python code</summary><pre><code>q,a,s,e=17,7,5,1
+t=(a*s+e)%q
+print('public (a,t) =', (a,t), 'secret:', s, 'naive recovered:', pow(a,-1,q)*t%q)
+# A tiny lattice: integer combinations of two basis vectors
+b1,b2=(4,1),(1,3)
+points=[(i*b1[0]+j*b2[0], i*b1[1]+j*b2[1]) for i,j in product(range(-2,3),repeat=2)]
+print('Some lattice points:', points[:8])
+print('Shortest nonzero point in this small search:', min((v for v in points if v!=(0,0)),key=lambda v:v[0]**2+v[1]**2))</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>public (a,t) = (7, 2) secret: 5 naive recovered: 10
+Some lattice points: [(-10, -8), (-9, -5), (-8, -2), (-7, 1), (-6, 4), (-6, -7), (-5, -4), (-4, -1)]
+Shortest nonzero point in this small search: (-1, -3)
+</pre></div></section>
+<section class="lab" id="cell-5"><div class="lab-title">PYTHON LAB 03 · Exhaustive search for small LWE secret <span style="float:right;font-weight:400">Notebook cell 6</span></div><details><summary>View executable Python code</summary><pre><code># Exhaustive search for a tiny LWE secret: deliberately breakable
+rng=Random(42); q=97; secret=[3,-2]
+A=[[rng.randrange(q) for _ in secret] for _ in range(8)]
+noise=[rng.choice([-1,0,1]) for _ in A]
+b=[(sum(x*y for x,y in zip(row,secret))+e)%q for row,e in zip(A,noise)]
+def centered(x,q): return (x+q//2)%q-q//2
+candidates=[]
+for guess in product(range(-4,5),repeat=2):
+    residual=[centered(t-sum(x*y for x,y in zip(row,guess)),q) for row,t in zip(A,b)]
+    if max(map(abs,residual))&lt;=1: candidates.append(guess)
+print('A:',A,'\npublic b:',b,'\nnoise:',noise,'\nrecovered candidates:',candidates)
+assert tuple(secret) in candidates</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>A: [[81, 14], [3, 94], [35, 31], [28, 17], [94, 13], [86, 94], [69, 11], [75, 54]] 
+public b: [20, 14, 42, 49, 61, 71, 89, 19] 
+noise: [-1, -1, -1, -1, -1, 1, 1, -1] 
+recovered candidates: [(3, -2)]
+</pre></div></section>
+<h3 class="section-heading" id="polynomial-rings-why-module-lwe-is-different" tabindex="-1">Polynomial rings (why Module-LWE is different)<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>Both schemes work in <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>q</mi></msub><mo>=</mo><msub><mi>ℤ</mi><mi>q</mi></msub><mrow><mo form="prefix" stretchy="true">[</mo><mi>X</mi><mo form="postfix" stretchy="true">]</mo></mrow><mi>/</mi><mrow><mo form="prefix" stretchy="true">(</mo><msup><mi>X</mi><mn>256</mn></msup><mo>+</mo><mn>1</mn><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">R_q=\mathbb Z_q[X]/(X^{256}+1)</annotation></semantics></math>. A polynomial has 256 coefficients. Coefficients wrap modulo <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>; powers wrap using <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mn>256</mn></msup><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">X^{256}=-1</annotation></semantics></math>. A vector contains several polynomials and a matrix contains vectors of polynomials. For ML-KEM-768, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">k=3</annotation></semantics></math>, giving 768 secret coefficients; this is not a 768-bit AES key. The public matrix is generated from a seed, saving transmission space.</p>
+<p>The Number Theoretic Transform (NTT) is an exact modular cousin of the FFT, used to accelerate multiplication. It is public and not itself a security mechanism. The following schoolbook multiplication makes the negative wrap explicit.</p>
+<h3 class="section-heading" id="worked-polynomial-multiplication" tabindex="-1">Worked polynomial multiplication<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>In the toy ring Z₁₇[X]/(X⁴+1), multiply (2+X) by (3+X³). The ordinary result is 6+3X+2X³+X⁴. Since X⁴=−1, the reduced result is 5+3X+2X³, represented by [5,3,0,2]. This is negacyclic multiplication. NTT-domain calculations produce the same result much faster for large polynomials. The transformation is reversible and does not hide information.</p>
+<h3 class="section-heading" id="representation-and-dimensions" tabindex="-1">Representation and dimensions<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>For ML-KEM-768 a matrix contains 9×256=2304 coefficients, regenerated from a 32-byte seed. A vector contains 3×256=768 coefficients. The public product and the encoded secret are in NTT representation; hats denote transformed values. ML-DSA uses a different modulus and a rectangular matrix. All arithmetic remains exact modular integer arithmetic.</p>
+<section class="lab" id="cell-7"><div class="lab-title">PYTHON LAB 04 · Negacyclic schoolbook multiplication <span style="float:right;font-weight:400">Notebook cell 8</span></div><details><summary>View executable Python code</summary><pre><code>def schoolbook(a,b,q):
+    n=len(a); out=[0]*n
+    for i,x in enumerate(a):
+        for j,y in enumerate(b):
+            out[(i+j)%n] += x*y*(1 if i+j&lt;n else -1)
+    return [x%q for x in out]
+print('X^3 times X in Z_17[X]/(X^4+1):', schoolbook([0,0,0,1],[0,1,0,0],17))
+assert schoolbook([0,0,0,1],[0,1,0,0],17)==[16,0,0,0]</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>X^3 times X in Z_17[X]/(X^4+1): [16, 0, 0, 0]
+</pre></div></section>
+<h1 class="section-heading" id="3-ml-kem-two-parties-establish-a-256-bit-shared-secret" tabindex="-1">3 · ML-KEM: two parties establish a 256-bit shared secret<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h1>
+<p>Alice owns the receiving key pair; Bob initiates encapsulation.</p>
+<pre><code>Alice (receiver)             Public channel             Bob (sender)
+KeyGen() -&gt; ek, dk
+                  ek -------------------------------&gt;  Encaps(ek)
+                  &lt;------------------------------ ct   -&gt; K_B, ct
+Decaps(dk, ct) -&gt; K_A
+K_A == K_B, without transmitting either secret
+</code></pre>
+<div class="table-wrap"><table class="report-table">
+<thead>
+<tr>
+<th>Parameter</th>
+<th style="text-align:right">512</th>
+<th style="text-align:right">768 (lab)</th>
+<th style="text-align:right">1024</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NIST category</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td>n, q</td>
+<td style="text-align:right">256, 3329</td>
+<td style="text-align:right">256, 3329</td>
+<td style="text-align:right">256, 3329</td>
+</tr>
+<tr>
+<td>k</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>eta1, eta2</td>
+<td style="text-align:right">3, 2</td>
+<td style="text-align:right">2, 2</td>
+<td style="text-align:right">2, 2</td>
+</tr>
+<tr>
+<td>du, dv</td>
+<td style="text-align:right">10, 4</td>
+<td style="text-align:right">10, 4</td>
+<td style="text-align:right">11, 5</td>
+</tr>
+<tr>
+<td>ek bytes</td>
+<td style="text-align:right">800</td>
+<td style="text-align:right">1184</td>
+<td style="text-align:right">1568</td>
+</tr>
+<tr>
+<td>dk bytes (expanded)</td>
+<td style="text-align:right">1632</td>
+<td style="text-align:right">2400</td>
+<td style="text-align:right">3168</td>
+</tr>
+<tr>
+<td>ciphertext bytes</td>
+<td style="text-align:right">768</td>
+<td style="text-align:right">1088</td>
+<td style="text-align:right">1568</td>
+</tr>
+<tr>
+<td>shared secret bytes</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">32</td>
+<td style="text-align:right">32</td>
+</tr>
+</tbody>
+</table></div>
+<p>Categories are NIST comparative attack-cost targets (not exact bit-security claims). KEM does not encrypt arbitrary files or authenticate a peer by itself.</p>
+<h3 class="section-heading" id="3-1-toy-example-encryption-and-cancellation-of-noise" tabindex="-1">3.1 Toy example: encryption and cancellation of noise<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>For a small scalar example, choose <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>97</mn></mrow><annotation encoding="application/x-tex">q=97</annotation></semantics></math>, public <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">a=19</annotation></semantics></math>, secret <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">s=4</annotation></semantics></math>, noise <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e=1</annotation></semantics></math>. Publish <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>a</mi><mi>s</mi><mo>+</mo><mi>e</mi><mo>=</mo><mn>77</mn></mrow><annotation encoding="application/x-tex">t=as+e=77</annotation></semantics></math>. Bob chooses small ephemeral <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> and errors <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>,</mo><msub><mi>e</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">e_1,e_2</annotation></semantics></math>. Encode bit <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> as <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu=0</annotation></semantics></math> or <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>49</mn><annotation encoding="application/x-tex">49</annotation></semantics></math>. Compute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>a</mi><mi>y</mi><mo>+</mo><msub><mi>e</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">u=ay+e_1</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>t</mi><mi>y</mi><mo>+</mo><msub><mi>e</mi><mn>2</mn></msub><mo>+</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">v=ty+e_2+\mu</annotation></semantics></math>. Alice computes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>−</mo><mi>s</mi><mi>u</mi><mo>=</mo><mi>μ</mi><mo>+</mo><mi>e</mi><mi>y</mi><mo>+</mo><msub><mi>e</mi><mn>2</mn></msub><mo>−</mo><mi>s</mi><msub><mi>e</mi><mn>1</mn></msub><mrow><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mo>mod</mo><mspace width="0.222em"></mspace><mi>q</mi><mo form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">v-su=\mu+ey+e_2-se_1\pmod q</annotation></semantics></math>. The large term <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>s</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">asy</annotation></semantics></math> cancels; the remaining error is small enough to round back to the bit.</p>
+<figure class="report-figure"><svg aria-label="ML-KEM: key establishment" role="img" viewbox="0 0 960 610" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrkem" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0L8 4L0 8Z" fill="#285b8e"></path></marker></defs><rect fill="#f3f7fb" height="610" rx="12" width="960"></rect><text fill="#153d63" font-family="Arial,sans-serif" font-size="25" font-weight="700" text-anchor="start" x="30" y="38">ML-KEM: key establishment</text><text fill="#5f7485" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="30" y="62">Only the encapsulation key and ciphertext cross the channel.</text><text fill="#285b8e" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" x="195" y="99">ALICE · RECEIVER</text><text fill="#287a70" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" x="765" y="99">BOB · SENDER</text><line stroke="#b5c8d8" stroke-dasharray="5 7" x1="480" x2="480" y1="112" y2="544"></line><rect fill="white" height="115" rx="9" stroke="#c5d5e2" width="350" x="22" y="116"></rect><rect fill="#285b8e" height="97" rx="2" width="4" x="22" y="125"></rect><text fill="#285b8e" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" x="37" y="141">01  KEY GENERATION</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="165">Generate d, z (32 bytes each)</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="189">(ek, dkPKE) = K-PKE.KeyGen(d)</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="213">dk = dkPKE ∥ ek ∥ H(ek) ∥ z</text><rect fill="white" height="115" rx="9" stroke="#c5d5e2" width="350" x="22" y="280"></rect><rect fill="#285b8e" height="97" rx="2" width="4" x="22" y="289"></rect><text fill="#285b8e" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" x="37" y="305">03  DECAPSULATION</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="329">m′ = K-PKE.Decrypt(dkPKE, c)</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="353">(K′, r′) = G(m′ ∥ H(ek))</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="377">c′ = K-PKE.Encrypt(ek, m′, r′)</text><rect fill="white" height="115" rx="9" stroke="#c5d5e2" width="350" x="22" y="414"></rect><rect fill="#285b8e" height="97" rx="2" width="4" x="22" y="423"></rect><text fill="#285b8e" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" x="37" y="439">04  IMPLICIT REJECTION</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="463">If c = c′, return K′</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="487">Otherwise return J(z ∥ c)</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="511">No ciphertext-validity flag</text><rect fill="white" height="115" rx="9" stroke="#c5d5e2" width="350" x="588" y="189"></rect><rect fill="#287a70" height="97" rx="2" width="4" x="588" y="198"></rect><text fill="#287a70" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" x="603" y="214">02  ENCAPSULATION</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="603" y="238">Validate ek; sample random m</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="603" y="262">(K, r) = G(m ∥ H(ek))</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="603" y="286">c = K-PKE.Encrypt(ek, m, r)</text><rect fill="white" height="115" rx="9" stroke="#c5d5e2" width="350" x="588" y="414"></rect><rect fill="#287a70" height="97" rx="2" width="4" x="588" y="423"></rect><text fill="#287a70" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" x="603" y="439">SHARED SECRET</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="603" y="463">Bob retains K (32 bytes)</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="603" y="487">Alice obtains the same K</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="603" y="511">for a valid encapsulation.</text><path d="M372 161 H480 V225 H588" fill="none" marker-end="url(#arrkem)" stroke="#285b8e" stroke-width="2.2"></path><text fill="#285b8e" font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle" x="480" y="150">ek · public</text><path d="M588 278 H480 V326 H372" fill="none" marker-end="url(#arrkem)" stroke="#285b8e" stroke-width="2.2"></path><text fill="#285b8e" font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle" x="480" y="268">c · ciphertext</text><text fill="#1d6257" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" x="480" y="574">Valid exchange: K Alice = K Bob  ·  32 bytes  ·  never transmitted</text></svg><figcaption>Figure 1. ML-KEM protocol flow (FIPS 203).</figcaption><p class="figure-note">Simplified overview; detailed equations and checks are explained in the surrounding text.</p></figure>
+<h3 class="section-heading" id="manual-calculation-recover-one-bit-despite-noise" tabindex="-1">Manual calculation: recover one bit despite noise<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>Use y=2, e₁=1, e₂=−1 and q=97. Public t=77; u=(19×2+1) mod 97=39. For bit 0, v=(77×2−1) mod 97=56. Subtract s u: 56−4×39=−100≡94. On the circular residue interval, 94 is only 3 away from zero. Decode 0. For bit 1, add 49 before reducing: v=8; v−4×39=−148≡46. This is 3 away from 49, so decode 1. The cancellation leaves error e y+e₂−s e₁=−3 in both cases. The real scheme encodes 256 bits in one polynomial, uses small vector errors and adds compression error; this example is deliberately insecure and omits the KEM wrapper.</p>
+<div class="table-wrap"><table class="report-table">
+<thead>
+<tr>
+<th>Bit</th>
+<th style="text-align:right">Encoded μ</th>
+<th style="text-align:right">u</th>
+<th style="text-align:right">v</th>
+<th style="text-align:right">Reduced v−su</th>
+<th style="text-align:right">Decoded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">56</td>
+<td style="text-align:right">94</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>1</td>
+<td style="text-align:right">49</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">46</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table></div>
+<section class="lab" id="cell-9"><div class="lab-title">PYTHON LAB 05 · Scalar encryption and noise cancellation <span style="float:right;font-weight:400">Notebook cell 10</span></div><details><summary>View executable Python code</summary><pre><code>q,a,s,e=97,19,4,1
+t=(a*s+e)%q; y,e1,e2=2,1,-1
+for bit in [0,1]:
+    mu=49*bit; u=(a*y+e1)%q; v=(t*y+e2+mu)%q
+    recovered=(v-s*u)%q
+    decoded=((2*recovered+q//2)//q)%2
+    print(dict(bit=bit,t=t,u=u,v=v,recovered=recovered,decoded=decoded))
+    assert decoded==bit</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>{'bit': 0, 't': 77, 'u': 39, 'v': 56, 'recovered': 94, 'decoded': 0}
+{'bit': 1, 't': 77, 'u': 39, 'v': 8, 'recovered': 46, 'decoded': 1}
+</pre></div></section>
+<h3 class="section-heading" id="3-2-full-size-python-arithmetic-and-encodings" tabindex="-1">3.2 Full-size Python arithmetic and encodings<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>We now implement the actual ML-KEM parameter sets, not the scalar toy. FIPS 203 uses <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>=</mo><mtext mathvariant="normal">SHA3-256</mtext></mrow><annotation encoding="application/x-tex">H=\text{SHA3-256}</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mtext mathvariant="normal">SHA3-512</mtext></mrow><annotation encoding="application/x-tex">G=\text{SHA3-512}</annotation></semantics></math>, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mtext mathvariant="normal">SHAKE256</mtext></mrow><annotation encoding="application/x-tex">J=\text{SHAKE256}</annotation></semantics></math> (32 bytes) and SHAKE128 for uniform matrix expansion. PRF uses SHAKE256 on seed and counter. CBD (centered binomial distribution) sums two groups of random bits and subtracts them, producing small coefficients. Rejection sampling discards values outside <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo>,</mo><mi>q</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">[0,q)</annotation></semantics></math> to avoid modulo bias.</p>
+<p>The NTT of ML-KEM stops at degree-two factors because <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q-1</annotation></semantics></math> is divisible by 256 but not 512; multiplication happens on coefficient pairs. ML-DSA uses a full NTT, introduced later. <code>pack</code> and <code>unpack</code> store coefficients as little-endian bit fields. Compression maps a coefficient to a shorter field and decompression approximately restores it. The lost precision acts as another small error.</p>
+<h3 class="section-heading" id="compression-byte-encoding-and-sampling" tabindex="-1">Compression, byte encoding and sampling<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>For d=4, Compress maps x to round(16x/3329) mod 16. Decompress maps the result back to round(3329a/16). For x=1665, compressed a=8 and decompressed value=1665. For x=3000, a=14, decompressed=2913. The difference of 87 is not an encryption failure: the decryption rounding tolerates bounded residual noise with overwhelming probability at standard parameters. Exact tie conventions are specified in FIPS 203.</p>
+<p>Uniform matrix sampling uses rejection rather than reducing every 12-bit sample modulo 3329, which would bias small residues. CBD with η=2 sums two random bits and subtracts two others, producing coefficients from −2 to 2; zero is most common. A cryptographically secure seed is required. The notebook's NTT multiplication and inverse tests check equivalence against schoolbook arithmetic.</p>
+<div class="table-wrap"><table class="report-table">
+<thead>
+<tr>
+<th>Primitive</th>
+<th>Purpose in ML-KEM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H</td>
+<td>SHA3-256, hash public encapsulation key</td>
+</tr>
+<tr>
+<td>G</td>
+<td>SHA3-512, output split into two 32-byte strings</td>
+</tr>
+<tr>
+<td>J</td>
+<td>SHAKE256, 32-byte fallback key</td>
+</tr>
+<tr>
+<td>XOF</td>
+<td>SHAKE128 for matrix generation</td>
+</tr>
+<tr>
+<td>PRF</td>
+<td>SHAKE256 for noise sampling from seed/counter</td>
+</tr>
+</tbody>
+</table></div>
+<section class="lab" id="cell-11"><div class="lab-title">PYTHON LAB 06 · ML-KEM arithmetic, NTT, CBD and packing <span style="float:right;font-weight:400">Notebook cell 12</span></div><details><summary>View executable Python code</summary><pre><code>def pack(values,bits):
+    v=0
+    for i,x in enumerate(values):
+        if not 0&lt;=x&lt;1&lt;&lt;bits: raise ValueError('coefficient out of range')
+        v |= int(x)&lt;&lt;(i*bits)
+    return v.to_bytes((len(values)*bits+7)//8,'little')
+def unpack(data,bits,count=256):
+    v=int.from_bytes(data,'little'); mask=(1&lt;&lt;bits)-1
+    return [(v&gt;&gt;(i*bits))&amp;mask for i in range(count)]
+def rev(x,b): return int(f'{x:0{b}b}'[::-1],2)
+def shake(data,n): return shake_256(data).digest(n)
+def H(data): return sha3_256(data).digest()
+def G(data): return sha3_512(data).digest()
+def add(a,b,q): return [(x+y)%q for x,y in zip(a,b)]
+def sub(a,b,q): return [(x-y)%q for x,y in zip(a,b)]
+def dot(a,b,mul,q):
+    out=[0]*256
+    for x,y in zip(a,b): out=add(out,mul(x,y),q)
+    return out
+
+def ntt(a,q,root,bits,stop):
+    a=[x%q for x in a]; k=0; length=128
+    while length&gt;=stop:
+        for start in range(0,256,2*length):
+            k+=1; zeta=pow(root,rev(k,bits),q)
+            for j in range(start,start+length):
+                t=zeta*a[j+length]%q
+                a[j+length]=(a[j]-t)%q; a[j]=(a[j]+t)%q
+        length//=2
+    return a
+
+def intt(a,q,root,bits,stop):
+    a=list(a); k=(1&lt;&lt;bits)-1; length=stop
+    while length&lt;=128:
+        for start in range(0,256,2*length):
+            zeta=pow(root,rev(k,bits),q); k-=1
+            for j in range(start,start+length):
+                t=a[j]; a[j]=(t+a[j+length])%q
+                a[j+length]=(zeta*(a[j+length]-t))%q
+        length*=2
+    inv=pow(256//stop,-1,q)
+    return [x*inv%q for x in a]
+
+QK=3329
+kn=lambda a: ntt(a,QK,17,7,2)
+ki=lambda a: intt(a,QK,17,7,2)
+def kmul(a,b):
+    out=[]
+    for i in range(128):
+        x,y=a[2*i:2*i+2]; u,v=b[2*i:2*i+2]
+        gamma=pow(17,2*rev(i,7)+1,QK)
+        out.extend([(x*u+y*v*gamma)%QK,(x*v+y*u)%QK])
+    return out
+
+def xof_uniform(seed,q,mode):
+    # Grow the SHAKE prefix if needed; digest(n) returns the same prefix each time.
+    n=840
+    while True:
+        raw=shake_128(seed).digest(n); out=[]
+        for i in range(0,len(raw)-2,3):
+            a,b,c=raw[i:i+3]
+            vals=(a+256*(b&amp;15),(b&gt;&gt;4)+16*c) if mode=='kem' else (a+256*b+65536*(c&amp;127),)
+            for v in vals:
+                if v&lt;q: out.append(v)
+                if len(out)==256: return out
+        n*=2
+
+def cbd(seed,nonce,eta):
+    b=unpack(shake(seed+bytes([nonce]),64*eta),1,512*eta)
+    return [(sum(b[2*i*eta:2*i*eta+eta])-sum(b[2*i*eta+eta:2*(i+1)*eta]))%QK for i in range(256)]
+def compress(a,d): return [((x*(1&lt;&lt;d)+QK//2)//QK)%(1&lt;&lt;d) for x in a]
+def decompress(a,d): return [(QK*x+(1&lt;&lt;(d-1)))&gt;&gt;d for x in a]
+def vec_pack(v,d): return b''.join(pack(p,d) for p in v)
+def vec_unpack(b,d,k): return [unpack(b[i*32*d:(i+1)*32*d],d) for i in range(k)]
+
+x=list(range(256)); y=[3*i%QK for i in x]
+assert ki(kn(x))==x
+assert ki(kmul(kn(x),kn(y)))==schoolbook(x,y,QK)
+print('NTT inverse and multiplication passed. CBD sample histogram:',Counter(centered(v,QK) for v in cbd(bytes(32),0,2)))
+print('Compression example:', [(x,compress([x],4)[0],decompress(compress([x],4),4)[0]) for x in (0,100,1665,3000)])</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>NTT inverse and multiplication passed. CBD sample histogram: Counter({0: 107, -1: 61, 1: 52, -2: 19, 2: 17})
+Compression example: [(0, 0, 0), (100, 0, 0), (1665, 8, 1665), (3000, 14, 2913)]
+</pre></div></section>
+<h3 class="section-heading" id="3-3-k-pke-internal-encryption-component-fips-203-algorithms-13-15" tabindex="-1">3.3 K-PKE: internal encryption component (FIPS 203 algorithms 13–15)<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>This is a subroutine, not an approved standalone encryption system.</p>
+<div class="table-wrap"><table class="report-table">
+<thead>
+<tr>
+<th>Variable</th>
+<th>Meaning / visibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>d</td>
+<td>32-byte secret key-generation seed</td>
+</tr>
+<tr>
+<td>rho, sigma</td>
+<td>public matrix seed; secret sampling seed</td>
+</tr>
+<tr>
+<td>A_hat</td>
+<td>k×k matrix already represented in NTT domain, reconstructed publicly</td>
+</tr>
+<tr>
+<td>s, e</td>
+<td>k small secret and error polynomials</td>
+</tr>
+<tr>
+<td>t_hat</td>
+<td>NTT-domain noisy product A_hat·s_hat + e_hat; public</td>
+</tr>
+<tr>
+<td>m, r</td>
+<td>32-byte internal message and encryption randomness</td>
+</tr>
+<tr>
+<td>y, e1, e2</td>
+<td>ephemeral small vector, vector, polynomial</td>
+</tr>
+<tr>
+<td>u, v</td>
+<td>ciphertext components before compression</td>
+</tr>
+<tr>
+<td>c1, c2</td>
+<td>packed compressed components, transmitted together</td>
+</tr>
+</tbody>
+</table></div>
+<p>KeyGen: expand seed → generate matrix and small vectors → NTT → noisy public product → encode keys. Encrypt: regenerate A, sample fresh y and errors deterministically from r, compute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><msup><mi>A</mi><mi>T</mi></msup><mi>y</mi><mo>+</mo><msub><mi>e</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">u=A^Ty+e_1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><msup><mi>t</mi><mi>T</mi></msup><mi>y</mi><mo>+</mo><msub><mi>e</mi><mn>2</mn></msub><mo>+</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">v=t^Ty+e_2+\mu</annotation></semantics></math>, compress. Decrypt: unpack, decompress, subtract <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>s</mi><mi>T</mi></msup><mi>u</mi></mrow><annotation encoding="application/x-tex">s^Tu</annotation></semantics></math> from v and round coefficients to bits.</p>
+<p>In the ring, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>−</mo><msup><mi>s</mi><mi>T</mi></msup><mi>u</mi><mo>=</mo><mi>μ</mi><mo>+</mo><msup><mi>e</mi><mi>T</mi></msup><mi>y</mi><mo>+</mo><msub><mi>e</mi><mn>2</mn></msub><mo>−</mo><msup><mi>s</mi><mi>T</mi></msup><msub><mi>e</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">v-s^Tu=\mu+e^Ty+e_2-s^Te_1</annotation></semantics></math> before compression noise. This is the same cancellation as the scalar toy.</p>
+<h3 class="section-heading" id="why-decryption-works-in-the-polynomial-ring" tabindex="-1">Why decryption works in the polynomial ring<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>Expand v−sᵀu = (As+e)ᵀy+e₂+μ−sᵀ(Aᵀy+e₁). The terms containing A cancel, leaving μ+eᵀy+e₂−sᵀe₁. Because s, e and y are small, the residual generally stays inside the rounding region even after compression. A real implementation works partly in the NTT domain and packs components into bytes. The PKE routines are internal only; they lack the chosen-ciphertext protection of ML-KEM.</p>
+<h3 class="section-heading" id="byte-accounting-for-ml-kem-768" tabindex="-1">Byte accounting for ML-KEM-768<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>The public key encodes k=3 polynomials with 256 coefficients at 12 bits each: 3×256×12/8=1152 bytes, plus 32-byte ρ gives 1184. The expanded private key includes 1152 bytes of encoded secret, 1184 bytes of ek, a 32-byte hash and 32-byte fallback seed: 2400 bytes. Ciphertext u is 3×256×10/8=960 bytes and v is 256×4/8=128 bytes, totaling 1088. The output K is 32 bytes. These are raw algorithm sizes, not certificate, ASN.1 or network packet sizes.</p>
+<section class="lab" id="cell-13"><div class="lab-title">PYTHON LAB 07 · K-PKE implementation <span style="float:right;font-weight:400">Notebook cell 14</span></div><details><summary>View executable Python code</summary><pre><code>class MLKEM:
+    def __init__(self,level=768):
+        self.k,self.eta1,self.eta2,self.du,self.dv={512:(2,3,2,10,4),768:(3,2,2,10,4),1024:(4,2,2,11,5)}[level]
+        self.pklen=384*self.k+32; self.dklen=768*self.k+96
+        self.ctlen=32*(self.du*self.k+self.dv)
+    def matrix(self,rho):
+        return [[xof_uniform(rho+bytes([j,i]),QK,'kem') for j in range(self.k)] for i in range(self.k)]
+    def pke_keygen(self,d,trace=False):
+        k=self.k; seeds=G(d+bytes([k])); rho,sigma=seeds[:32],seeds[32:]
+        A=self.matrix(rho)
+        s=[cbd(sigma,i,self.eta1) for i in range(k)]
+        e=[cbd(sigma,k+i,self.eta1) for i in range(k)]
+        sh,eh=list(map(kn,s)),list(map(kn,e))
+        th=[add(dot(row,sh,kmul,QK),err,QK) for row,err in zip(A,eh)]
+        if trace:
+            print('rho:',rho.hex(), 'A dimensions:',k,k,256)
+            print('s[0][:8]:',[centered(x,QK) for x in s[0][:8]], 'e[0][:8]:',[centered(x,QK) for x in e[0][:8]])
+            print('t_hat[0][:8]:',th[0][:8])
+        return vec_pack(th,12)+rho,vec_pack(sh,12)
+    def pke_encrypt(self,ek,m,r,trace=False):
+        k=self.k; th=vec_unpack(ek[:-32],12,k); A=self.matrix(ek[-32:])
+        y=[cbd(r,i,self.eta1) for i in range(k)]
+        e1=[cbd(r,k+i,self.eta2) for i in range(k)]
+        e2=cbd(r,2*k,self.eta2); yh=list(map(kn,y))
+        u=[add(ki(dot([A[j][i] for j in range(k)],yh,kmul,QK)),e1[i],QK) for i in range(k)]
+        mu=decompress(unpack(m,1),1)
+        v=add(add(ki(dot(th,yh,kmul,QK)),e2,QK),mu,QK)
+        if trace: print('y[0][:8]:',[centered(x,QK) for x in y[0][:8]], 'u[0][:8]:',u[0][:8],'v[:8]:',v[:8])
+        return vec_pack([compress(p,self.du) for p in u],self.du)+pack(compress(v,self.dv),self.dv)
+    def pke_decrypt(self,dk,c,trace=False):
+        k=self.k; split=32*self.du*k
+        u=[decompress(p,self.du) for p in vec_unpack(c[:split],self.du,k)]
+        v=decompress(unpack(c[split:],self.dv),self.dv)
+        sh=vec_unpack(dk,12,k)
+        w=sub(v,ki(dot(sh,list(map(kn,u)),kmul,QK)),QK)
+        if trace: print('v - s^T u, first 8:',w[:8], 'rounded bits:',compress(w,1)[:8])
+        return pack(compress(w,1),1)</code></pre></details><div class="output"><strong>Implementation cell</strong><p class="note">Defines functions or classes; subsequent cells execute and test them.</p></div></section>
+<h3 class="section-heading" id="3-4-kem-wrapper-chosen-ciphertext-protection-fips-203-algorithms-16-21" tabindex="-1">3.4 KEM wrapper: key generation, encapsulation and decapsulation (FIPS 203 algorithms 16–21)<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>K-PKE is not sufficient against an adversary with access to a decryption oracle. The KEM uses a Fujisaki–Okamoto-style transform with deterministic re-encryption and implicit rejection.</p>
+<ol>
+<li><strong>KeyGen:</strong> generate independent 32-byte seeds d and z; obtain PKE keys. Store <code>dk = dkPKE || ek || H(ek) || z</code>. Public key = ek. z is the fallback secret seed.</li>
+<li><strong>Encaps:</strong> validate public key length and canonical coefficients; sample independent 32-byte m. Compute <code>(K,r)=G(m || H(ek))</code>, then <code>ct=PKE.Encrypt(ek,m,r)</code>. Bob retains K, sends ct.</li>
+<li><strong>Decaps:</strong> check input lengths and stored public-key hash. Recover m′ using the PKE private key. Derive K′ and r′ from m′ and stored hash. Re-encrypt to ct′. Compute fallback <code>J(z || ct)</code> even for valid ciphertext. Return K′ if ct equals ct′, otherwise fallback. A correctly sized invalid ciphertext should not expose an explicit validity flag.</li>
+</ol>
+<p><code>||</code> means concatenation. The fallback is not a shared key with Bob. A higher-level protocol authenticates the transcript and confirms key possession. The branch in Python below is <strong>not constant time</strong>.</p>
+<h3 class="section-heading" id="important-distinction-from-older-kyber-descriptions" tabindex="-1">Important distinction from older Kyber descriptions<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>In FIPS 203 the shared secret K is the first 32 bytes of G(m ∥ H(ek)). The second 32 bytes r drive deterministic K-PKE encryption. For an invalid ciphertext of the correct length, return J(z ∥ c), not a hash of K and c. The receiving side recomputes c′ from recovered m′ and compares the full ciphertext. A malformed-length input is handled separately by input validation. This prevents an application from treating an invalid ciphertext as an explicit decryption-oracle response; constant-time implementation is essential.</p>
+<h3 class="section-heading" id="what-an-observer-can-see" tabindex="-1">What an observer can see<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>The public encapsulation key ek and ciphertext c travel through the network. The random m, PKE private key, fallback seed z and shared secret K do not. The hash functions, algorithms and parameter sets are public. In an honest exchange Alice and Bob have the same K, but neither should transmit K just to compare it. A higher-level authenticated protocol can confirm possession with a transcript-bound authenticator.</p>
+<h3 class="section-heading" id="practical-experiment" tabindex="-1">Practical experiment<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>Change one byte of a ciphertext while keeping its length unchanged. The returned 32-byte secret should normally differ from the honest secret, without an explicit validity result from Decaps. The notebook prints equality only for educational inspection. Remove a byte instead: the input-length check rejects the malformed encoding. These tests demonstrate behavior, not a formal IND-CCA security proof.</p>
+<section class="lab" id="cell-15"><div class="lab-title">PYTHON LAB 08 · ML-KEM wrapper and intermediate values <span style="float:right;font-weight:400">Notebook cell 16</span></div><details><summary>View executable Python code</summary><pre><code>class MLKEM(MLKEM):
+    def keygen(self,d=None,z=None,trace=False):
+        d=token_bytes(32) if d is None else d; z=token_bytes(32) if z is None else z
+        if len(d)!=32 or len(z)!=32: raise ValueError('seed length')
+        ek,dkp=self.pke_keygen(d,trace)
+        return ek,dkp+ek+H(ek)+z
+    def encaps(self,ek,m=None,trace=False):
+        if len(ek)!=self.pklen or any(x&gt;=QK for p in vec_unpack(ek[:-32],12,self.k) for x in p): raise ValueError('invalid ek')
+        m=token_bytes(32) if m is None else m
+        if len(m)!=32: raise ValueError('message seed length')
+        kr=G(m+H(ek)); K,r=kr[:32],kr[32:]
+        c=self.pke_encrypt(ek,m,r,trace)
+        return K,c
+    def decaps(self,dk,c,trace=False):
+        if len(dk)!=self.dklen or len(c)!=self.ctlen: raise ValueError('incorrect length')
+        split=384*self.k; dkp=dk[:split]; ek=dk[split:-64]; h,z=dk[-64:-32],dk[-32:]
+        if not compare_digest(H(ek),h): raise ValueError('key hash mismatch')
+        m=self.pke_decrypt(dkp,c,trace); kr=G(m+h); K,r=kr[:32],kr[32:]
+        fallback=shake(z+c,32); c2=self.pke_encrypt(ek,m,r)
+        return K if compare_digest(c,c2) else fallback
+
+kem=MLKEM(768)
+ek,dk=kem.keygen(trace=True)
+K_bob,ct=kem.encaps(ek,trace=True)
+K_alice=kem.decaps(dk,ct,trace=True)
+print('ek/dk/ct/secret bytes:',list(map(len,[ek,dk,ct,K_bob])))
+print('Shared disposable key:',K_alice.hex(), 'match:',K_alice==K_bob)
+assert K_alice==K_bob
+bad_ct=bytes([ct[0]^1])+ct[1:]
+assert kem.decaps(dk,bad_ct)==shake(dk[-32:]+bad_ct,32)!=K_bob
+print('Modified ciphertext returns a different 32-byte secret (implicit rejection).')</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>rho: b02053c36f73f1600ef9015a8dc2234cee5cc310e1e56b7b7e26d6e1db31b772 A dimensions: 3 3 256
+s[0][:8]: [0, -1, -1, -1, -2, 0, -1, -1] e[0][:8]: [1, 1, 0, 1, 1, 0, 0, 0]
+t_hat[0][:8]: [1702, 1342, 63, 1162, 389, 2765, 603, 2315]
+y[0][:8]: [-1, 1, -1, 1, 1, 1, -1, 1] u[0][:8]: [3043, 1712, 709, 158, 2533, 287, 1629, 3029] v[:8]: [970, 2782, 2057, 1276, 3180, 2246, 1726, 1463]
+v - s^T u, first 8: [1752, 1595, 1675, 44, 3254, 1745, 3311, 3327] rounded bits: [1, 1, 1, 0, 0, 1, 0, 0]
+ek/dk/ct/secret bytes: [1184, 2400, 1088, 32]
+Shared disposable key: 3c2e3a5e570fea2b4f24982a353332723ef8487882cef1dacc8763664e425ffe match: True
+Modified ciphertext returns a different 32-byte secret (implicit rejection).
+</pre></div></section>
+<section class="lab" id="cell-16"><div class="lab-title">PYTHON LAB 09 · Test all ML-KEM levels and malformed length <span style="float:right;font-weight:400">Notebook cell 17</span></div><details><summary>View executable Python code</summary><pre><code># All three real parameter sets: fresh key, ciphertext, shared secret, invalid input checks
+for level in (512,768,1024):
+    alg=MLKEM(level); start=perf_counter(); ek_i,dk_i=alg.keygen(); key_i,ct_i=alg.encaps(ek_i)
+    assert key_i==alg.decaps(dk_i,ct_i)
+    print(level, len(ek_i),len(dk_i),len(ct_i),len(key_i),f'{1000*(perf_counter()-start):.1f} ms')
+try: kem.decaps(dk,ct[:-1])
+except ValueError as exc: print('Incorrect length correctly rejected:',exc)</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>512 800 1632 768 32 16.5 ms
+768 1184 2400 1088 32 25.8 ms
+1024 1568 3168 1568 32 26.6 ms
+Incorrect length correctly rejected: incorrect length
+</pre></div></section>
+<h3 class="section-heading" id="3-5-why-a-quantum-attacker-cannot-just-invert-the-public-key" tabindex="-1">3.5 Why a quantum attacker cannot just invert the public key<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>Eve knows A, t, ct, and all algorithm details. She does not know s, e, y, the internal m, or K. With small errors, t does not define an exact system As=t. Finding the short secrets or distinguishing noisy samples from uniform is related to Module-LWE. A lattice attack may try lattice reduction (BKZ), primal/dual attacks and decoding, with classical or quantum subroutines. No practical attack is known at approved parameters. The structure, noise distribution, compression, hash-based transform and parameter selection must all be correct. ML-KEM-768 is category 3, not a promise that every attack costs exactly <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mn>192</mn></msup><annotation encoding="application/x-tex">2^{192}</annotation></semantics></math> operations.</p>
+<p>Public-key substitution is still possible if the channel is unauthenticated: Mallory can replace ek with her own key. ML-DSA or another trusted authentication method is needed. A KEM does not itself provide forward secrecy; use ephemeral keys and erase them in an appropriate authenticated protocol.</p>
+<h3 class="section-heading" id="quantum-resistance-argument-and-limits" tabindex="-1">Quantum-resistance argument and limits<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>A passive adversary seeks the shared secret from public data. Recovering the hidden small vectors or distinguishing properly generated noisy samples from random ones relates to Module-LWE; chosen-ciphertext resistance also depends on the KEM transform and hash assumptions. Known classical and quantum lattice algorithms have substantial costs at the selected parameters. Shor's factoring/discrete-logarithm algorithm does not directly solve Module-LWE. This is a computational assumption, not unconditional security. Never infer that a large coefficient count alone establishes a security level; NIST categories compare attack resources to reference symmetric problems.</p>
+<h1 class="section-heading" id="4-ml-dsa-prove-who-signed-a-message-not-hide-the-message" tabindex="-1">4 · ML-DSA: prove who signed a message, not hide the message<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h1>
+<p>Alice holds a signing key. Bob receives message M and signature σ, and already trusts Alice's verification key. Eve can read M, but should not be able to generate a new valid signature. Authentication is only as good as the binding of public key to identity.</p>
+<div class="table-wrap"><table class="report-table">
+<thead>
+<tr>
+<th>Parameter</th>
+<th style="text-align:right">ML-DSA-44</th>
+<th style="text-align:right">ML-DSA-65 (lab)</th>
+<th style="text-align:right">ML-DSA-87</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NIST category</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">5</td>
+</tr>
+<tr>
+<td>n, q</td>
+<td style="text-align:right">256, 8380417</td>
+<td style="text-align:right">256, 8380417</td>
+<td style="text-align:right">256, 8380417</td>
+</tr>
+<tr>
+<td>k × l</td>
+<td style="text-align:right">4×4</td>
+<td style="text-align:right">6×5</td>
+<td style="text-align:right">8×7</td>
+</tr>
+<tr>
+<td>eta</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>tau (challenge weight)</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">49</td>
+<td style="text-align:right">60</td>
+</tr>
+<tr>
+<td>beta = tau × eta</td>
+<td style="text-align:right">78</td>
+<td style="text-align:right">196</td>
+<td style="text-align:right">120</td>
+</tr>
+<tr>
+<td>gamma1</td>
+<td style="text-align:right">2^17</td>
+<td style="text-align:right">2^19</td>
+<td style="text-align:right">2^19</td>
+</tr>
+<tr>
+<td>gamma2</td>
+<td style="text-align:right">(q−1)/88</td>
+<td style="text-align:right">(q−1)/32</td>
+<td style="text-align:right">(q−1)/32</td>
+</tr>
+<tr>
+<td>omega (hint limit)</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">55</td>
+<td style="text-align:right">75</td>
+</tr>
+<tr>
+<td>public key bytes</td>
+<td style="text-align:right">1312</td>
+<td style="text-align:right">1952</td>
+<td style="text-align:right">2592</td>
+</tr>
+<tr>
+<td>expanded private key bytes</td>
+<td style="text-align:right">2560</td>
+<td style="text-align:right">4032</td>
+<td style="text-align:right">4896</td>
+</tr>
+<tr>
+<td>signature bytes</td>
+<td style="text-align:right">2420</td>
+<td style="text-align:right">3309</td>
+<td style="text-align:right">4627</td>
+</tr>
+</tbody>
+</table></div>
+<h3 class="section-heading" id="4-1-a-deliberately-insecure-scalar-analogy" tabindex="-1">4.1 A deliberately insecure scalar analogy<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>A signer commits to a fresh random mask y by computing w=ay. A hash of the message and commitment creates a challenge c. The response is z=y+cs. If t=as, the verifier reconstructs w′=az−ct=ay. Hashing the same commitment and message reproduces c. This is a simplified Fiat–Shamir idea, not a secure signature. Real ML-DSA includes noise, vectors, polynomial multiplication, bounds, rounded commitments and hints.</p>
+<figure class="report-figure"><svg aria-label="ML-DSA: digital signatures" role="img" viewbox="0 0 960 610" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arrdsa" markerheight="8" markerwidth="8" orient="auto" refx="7" refy="4"><path d="M0 0L8 4L0 8Z" fill="#285b8e"></path></marker></defs><rect fill="#f3f7fb" height="610" rx="12" width="960"></rect><text fill="#153d63" font-family="Arial,sans-serif" font-size="25" font-weight="700" text-anchor="start" x="30" y="38">ML-DSA: digital signatures</text><text fill="#5f7485" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="30" y="62">The signing key stays private; the verifier needs a trusted public key.</text><text fill="#285b8e" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" x="195" y="99">ALICE · SIGNER</text><text fill="#287a70" font-family="Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" x="765" y="99">BOB · VERIFIER</text><line stroke="#b5c8d8" stroke-dasharray="5 7" x1="480" x2="480" y1="112" y2="544"></line><rect fill="white" height="115" rx="9" stroke="#c5d5e2" width="350" x="22" y="116"></rect><rect fill="#285b8e" height="97" rx="2" width="4" x="22" y="125"></rect><text fill="#285b8e" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" x="37" y="141">01  KEY GENERATION</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="165">Expand ξ → ρ, ρ′, K</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="189">t = A s₁ + s₂; split t₁, t₀</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="213">Publish pk; retain sk</text><rect fill="white" height="115" rx="9" stroke="#c5d5e2" width="350" x="22" y="253"></rect><rect fill="#285b8e" height="97" rx="2" width="4" x="22" y="262"></rect><text fill="#285b8e" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" x="37" y="278">02  SIGNING</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="302">μ = SHAKE256(tr ∥ M′, 64)</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="326">w = Ay; c̃ = Hash(μ ∥ Encode(w₁))</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="350">c ← SampleInBall(c̃); z = y + cs₁</text><rect fill="white" height="115" rx="9" stroke="#c5d5e2" width="350" x="22" y="390"></rect><rect fill="#285b8e" height="97" rx="2" width="4" x="22" y="399"></rect><text fill="#285b8e" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" x="37" y="415">03  REJECTION SAMPLING</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="439">Compute hints h; check bounds</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="463">If checks fail, retry with new y</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="37" y="487">σ = Encode(c̃, z, h)</text><rect fill="white" height="115" rx="9" stroke="#c5d5e2" width="350" x="588" y="253"></rect><rect fill="#287a70" height="97" rx="2" width="4" x="588" y="262"></rect><text fill="#287a70" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" x="603" y="278">04  VERIFICATION</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="603" y="302">Decode pk, σ; validate bounds</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="603" y="326">wapprox = Az − c(t₁ × 2¹³)</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="603" y="350">w₁′ = UseHint(h, wapprox)</text><rect fill="white" height="115" rx="9" stroke="#c5d5e2" width="350" x="588" y="390"></rect><rect fill="#287a70" height="97" rx="2" width="4" x="588" y="399"></rect><text fill="#287a70" font-family="Arial,sans-serif" font-size="13" font-weight="700" text-anchor="start" x="603" y="415">05  DECISION</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="603" y="439">c̃′ = Hash(μ ∥ Encode(w₁′))</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="603" y="463">Accept only if c̃′ = c̃</text><text fill="#23384c" font-family="Arial,sans-serif" font-size="14" font-weight="400" text-anchor="start" x="603" y="487">and all format/bound checks pass.</text><path d="M372 160 H480 V270 H588" fill="none" marker-end="url(#arrdsa)" stroke="#285b8e" stroke-width="2.2"></path><text fill="#285b8e" font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle" x="480" y="149">pk · trusted</text><path d="M372 445 H510 V330 H588" fill="none" marker-end="url(#arrdsa)" stroke="#285b8e" stroke-width="2.2"></path><text fill="#285b8e" font-family="Arial,sans-serif" font-size="14" font-weight="700" text-anchor="middle" x="480" y="435">M + σ</text><text fill="#1d6257" font-family="Arial,sans-serif" font-size="19" font-weight="700" text-anchor="middle" x="480" y="574">Verification checks authenticity and integrity, not confidentiality.</text></svg><figcaption>Figure 2. ML-DSA signing and verification (FIPS 204).</figcaption><p class="figure-note">Simplified overview; detailed equations and checks are explained in the surrounding text.</p></figure>
+<h3 class="section-heading" id="numerical-signature-analogy" tabindex="-1">Numerical signature analogy<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>For q=97, a=13, s=7, public t=91, and mask y=31, the commitment w=13×31 mod 97=15. In the recorded toy run the challenge c=31. The response z=(31+31×7) mod 97=54. The verifier obtains (13×54−31×91) mod 97=15 and can reproduce the challenge. But 13 has an inverse modulo 97, so anyone can recover s from t; the toy is not secure. Real ML-DSA adds short-vector secrets, noise, rounded commitments, bounded responses, hash challenges, and hints.</p>
+<p>A signature is not encryption. If Alice signs a plain text message, anyone with the message can read it; Bob uses the signature to detect modification and verify possession of the trusted signing key.</p>
+<section class="lab" id="cell-19"><div class="lab-title">PYTHON LAB 10 · Insecure scalar signature analogy <span style="float:right;font-weight:400">Notebook cell 20</span></div><details><summary>View executable Python code</summary><pre><code>q,a,s=97,13,7; t=a*s%q
+message=b'Approve lab change 42'; y=31
+w=a*y%q
+def toy_challenge(M,w): return int.from_bytes(H(M+bytes([w])),'little')%97
+c=toy_challenge(message,w); z=(y+c*s)%q
+w_check=(a*z-c*t)%q
+print(dict(a=a,t=t,y=y,w=w,c=c,z=z,w_check=w_check))
+assert w_check==w and toy_challenge(message,w_check)==c
+# The toy has no noise, so the public key reveals the secret!
+print('Toy secret recovered directly:',t*pow(a,-1,q)%q)</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>{'a': 13, 't': 91, 'y': 31, 'w': 15, 'c': 31, 'z': 54, 'w_check': 15}
+Toy secret recovered directly: 7
+</pre></div></section>
+<h3 class="section-heading" id="4-2-actual-ml-dsa-building-blocks" tabindex="-1">4.2 Actual ML-DSA building blocks<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>The modulus supports a 512th root of unity (1753), so the NTT reduces multiplication to coefficientwise products. SHAKE128 generates A; SHAKE256 expands seeds, creates the message representative and challenge. The challenge polynomial has exactly tau nonzero coefficients ±1; multiplying by it keeps the noise growth bounded by beta. The mask y is much wider than the secret so it conceals s1; rejection sampling removes boundary-dependent bias.</p>
+<p>Two kinds of rounding are used:</p>
+<ul>
+<li><code>Power2Round(t)</code> splits each coefficient into t1 × 8192 + t0. Only t1 is public. d=13.</li>
+<li><code>Decompose(w)</code> splits a coefficient into high and low parts with step 2γ2. <code>HighBits</code> is the commitment; <code>LowBits</code> checks that a small perturbation will not change it. <code>MakeHint</code> records if the high part changes; <code>UseHint</code> corrects it using the sign of the low part. Special handling near q−1 preserves wraparound.</li>
+</ul>
+<h3 class="section-heading" id="rounding-and-challenge-examples" tabindex="-1">Rounding and challenge examples<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>For t=10000, Power2Round gives t₁=1 and t₀=1808 because 10000=8192+1808. The high part is encoded into the public key; the low part remains in the expanded secret key. For ML-DSA-65, γ₂=(8380417−1)/32=261888 and the decomposition step 2γ₂=523776. The coefficient 270000 is decomposed into high=1, low=−253776. At q−1, wraparound gives high=0, low=−1. This modular boundary treatment is important for correct verification.</p>
+<p>A challenge has 49 nonzero ±1 coefficients in ML-DSA-65, so a secret coefficient bounded by η=4 gives a conservative product bound τ η=196. This is β. γ₁ is 524288, so the response limit is γ₁−β=524092. A valid response must be strictly below that centered infinity norm.</p>
+<section class="lab" id="cell-21"><div class="lab-title">PYTHON LAB 11 · ML-DSA arithmetic and rounding <span style="float:right;font-weight:400">Notebook cell 22</span></div><details><summary>View executable Python code</summary><pre><code>QD=8380417
+Dn=lambda a: ntt(a,QD,1753,8,1)
+Di=lambda a: intt(a,QD,1753,8,1)
+Dmul=lambda a,b:[x*y%QD for x,y in zip(a,b)]
+x=list(range(256)); y=[3*i for i in x]
+assert Di(Dn(x))==x
+assert Di(Dmul(Dn(x),Dn(y)))==schoolbook(x,y,QD)
+def norm(v): return max(abs(centered(x,QD)) for p in v for x in p)
+def power2round(a):
+    a%=QD; hi=(a+4095)//8192
+    return hi,a-hi*8192
+def decompose(a,g2):
+    a%=QD; alpha=2*g2; lo=a%alpha
+    if lo&gt;g2: lo-=alpha
+    if a-lo==QD-1: return 0,lo-1
+    return (a-lo)//alpha,lo
+def usehint(h,a,g2):
+    hi,lo=decompose(a,g2); mod=(QD-1)//(2*g2)
+    return (hi+(1 if lo&gt;0 else -1))%mod if h else hi
+
+def sample_eta(seed,i,eta):
+    n=256
+    while True:
+        vals=[]
+        for byte in shake(seed+i.to_bytes(2,'little'),n):
+            for b in (byte&amp;15,byte&gt;&gt;4):
+                if eta==2 and b&lt;15: vals.append(2-b%5)
+                elif eta==4 and b&lt;9: vals.append(4-b)
+                if len(vals)==256: return vals
+        n*=2
+
+def challenge(seed,tau):
+    size=512
+    while True:
+        raw=shake(seed,size); signs=int.from_bytes(raw[:8],'little'); pos=8; c=[0]*256
+        for i in range(256-tau,256):
+            while pos&lt;len(raw) and raw[pos]&gt;i: pos+=1
+            if pos==len(raw): break
+            j=raw[pos]; pos+=1
+            c[i]=c[j]; c[j]=1-2*(signs&amp;1); signs&gt;&gt;=1
+        else: return c
+        size*=2
+
+print('Power2Round(10000):',power2round(10000))
+g2=(QD-1)//32
+for a in (0,260000,270000,QD-1): print(a,'-&gt; high,low',decompose(a,g2))
+c=challenge(bytes(48),49); assert sum(x!=0 for x in c)==49
+print('Sparse challenge histogram:',Counter(c))</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>Power2Round(10000): (1, 1808)
+0 -&gt; high,low (0, 0)
+260000 -&gt; high,low (0, 260000)
+270000 -&gt; high,low (1, -253776)
+8380416 -&gt; high,low (0, -1)
+Sparse challenge histogram: Counter({0: 207, 1: 25, -1: 24})
+</pre></div></section>
+<h3 class="section-heading" id="4-3-key-generation-fips-204-algorithms-1-and-6" tabindex="-1">4.3 Key generation (FIPS 204 algorithms 1 and 6)<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>A random 32-byte seed ξ is expanded into public rho (32 B), secret rho′ (64 B) and secret K (32 B). Generate matrix A of k×l polynomials in NTT form, and short vectors s1 (l) and s2 (k). Compute <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>A</mi><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><msub><mi>s</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">t=As_1+s_2</annotation></semantics></math>. Split into high t1 and low t0 using Power2Round.</p>
+<p>Public key <code>pk = rho || Encode(t1)</code>; secret key <code>sk = rho || K || tr || Encode(s1,s2,t0)</code> where tr = SHAKE256(pk,64). The following implementation uses real byte layouts, parameter sizes and SHAKE seed expansion. The lab prints a few intermediate coefficients for inspection.</p>
+<h3 class="section-heading" id="key-generation-dimensions-and-storage" tabindex="-1">Key generation dimensions and storage<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>For ML-DSA-65, A is 6×5 polynomials; s₁ has five short polynomials and s₂ six. Multiplication yields t with six polynomials. The public key includes ρ and six 10-bit t₁ polynomials: 32+6×256×10/8=1952 bytes. The expanded secret key includes ρ (32), K (32), tr (64), five and six η-encoded polynomials at 4 bits per coefficient (1408 bytes total), and six t₀ polynomials at 13 bits per coefficient (2496 bytes), totaling 4032. The key-generation seed must remain secret if retained. Key serialization is distinct from the external certificate format.</p>
+<section class="lab" id="cell-23"><div class="lab-title">PYTHON LAB 12 · ML-DSA key generation and encodings <span style="float:right;font-weight:400">Notebook cell 24</span></div><details><summary>View executable Python code</summary><pre><code>class MLDSA:
+    def __init__(self,level=65):
+        self.k,self.l,self.eta,self.tau,self.g1,self.g2,self.omega,self.clen={
+            44:(4,4,2,39,1&lt;&lt;17,(QD-1)//88,80,32),
+            65:(6,5,4,49,1&lt;&lt;19,(QD-1)//32,55,48),
+            87:(8,7,2,60,1&lt;&lt;19,(QD-1)//32,75,64)}[level]
+        self.beta=self.eta*self.tau; self.eb=(2*self.eta).bit_length(); self.zb=(2*self.g1-1).bit_length()
+        self.wb=((QD-1)//(2*self.g2)-1).bit_length()
+        self.pklen=32+320*self.k; self.sklen=128+32*self.eb*(self.k+self.l)+416*self.k
+        self.siglen=self.clen+32*self.zb*self.l+self.omega+self.k
+    def matrix(self,rho):
+        return [[xof_uniform(rho+bytes([j,i]),QD,'dsa') for j in range(self.l)] for i in range(self.k)]
+    def matvec(self,A,v):
+        vh=list(map(Dn,v)); return [Di(dot(row,vh,Dmul,QD)) for row in A]
+    def mulvec(self,c,v):
+        ch=Dn(c); return [Di(Dmul(ch,Dn(p))) for p in v]
+    def keygen(self,xi=None,trace=False):
+        xi=token_bytes(32) if xi is None else xi
+        if len(xi)!=32: raise ValueError('seed length')
+        seeds=shake(xi+bytes([self.k,self.l]),128); rho,rhop,K=seeds[:32],seeds[32:96],seeds[96:]
+        A=self.matrix(rho)
+        s1=[sample_eta(rhop,i,self.eta) for i in range(self.l)]
+        s2=[sample_eta(rhop,self.l+i,self.eta) for i in range(self.k)]
+        t=[add(p,e,QD) for p,e in zip(self.matvec(A,s1),s2)]
+        parts=[[power2round(x) for x in p] for p in t]
+        t1=[[x[0] for x in p] for p in parts]; t0=[[x[1] for x in p] for p in parts]
+        pk=rho+vec_pack(t1,10); tr=shake(pk,64)
+        sk=rho+K+tr+vec_pack([[self.eta-x for x in p] for p in s1+s2],self.eb)+vec_pack([[4096-x for x in p] for p in t0],13)
+        if trace: print('rho:',rho.hex(),'matrix:',self.k,self.l,256,'s1[0][:8]:',s1[0][:8],'t1[0][:8]:',t1[0][:8],'t0[0][:8]:',t0[0][:8])
+        return pk,sk
+    def decode_sk(self,sk):
+        if len(sk)!=self.sklen: raise ValueError('sk length')
+        rho,K,tr=sk[:32],sk[32:64],sk[64:128]; split=128+32*self.eb*(self.l+self.k)
+        s=[[self.eta-x for x in p] for p in vec_unpack(sk[128:split],self.eb,self.l+self.k)]
+        t0=[[4096-x for x in p] for p in vec_unpack(sk[split:],13,self.k)]
+        return rho,K,tr,s[:self.l],s[self.l:],t0
+    def high(self,v): return [[decompose(x,self.g2)[0] for x in p] for p in v]
+    def low(self,v): return [[decompose(x,self.g2)[1] for x in p] for p in v]
+    def mask(self,seed,nonce):
+        return [[self.g1-x for x in unpack(shake(seed+(nonce+i).to_bytes(2,'little'),32*self.zb),self.zb)] for i in range(self.l)]
+    def hint_pack(self,h):
+        inds=[]; counts=[]
+        for p in h:
+            inds.extend(i for i,x in enumerate(p) if x); counts.append(len(inds))
+        return bytes(inds+[0]*(self.omega-len(inds))+counts)
+    def hint_unpack(self,b):
+        h=[]; start=0
+        for end in b[self.omega:]:
+            if not start&lt;=end&lt;=self.omega: raise ValueError('hint count')
+            inds=list(b[start:end])
+            if inds!=sorted(set(inds)): raise ValueError('hint order')
+            p=[0]*256
+            for i in inds: p[i]=1
+            h.append(p); start=end
+        if any(b[start:self.omega]): raise ValueError('hint padding')
+        return h
+    def formatted(self,M,ctx):
+        if len(ctx)&gt;255: raise ValueError('context too long')
+        return bytes([0,len(ctx)])+ctx+M</code></pre></details><div class="output"><strong>Implementation cell</strong><p class="note">Defines functions or classes; subsequent cells execute and test them.</p></div></section>
+<h3 class="section-heading" id="4-4-signing-fips-204-algorithms-2-and-7" tabindex="-1">4.4 Signing (FIPS 204 algorithms 2 and 7)<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>| Variable | Meaning |
+|---|---|
+| M′ | pure-mode domain byte 0, context length, context, message |
+| μ | 64-byte hash of public-key hash tr and M′ |
+| rnd | 32 fresh random bytes; zeros only for deterministic mode |
+| ρ″ | secret masking seed SHAKE256(K || rnd || μ,64) |
+| κ | counter, advanced by l each attempt |
+| y, w | wide secret mask and commitment Ay |
+| w1 | high bits of w |
+| ctilde | hash of μ and encoded w1 |
+| c | sparse challenge polynomial from ctilde |
+| z | response y + c s1 |
+| r0 | low bits of w − c s2 |
+| h | sparse correction hint for verifier |</p>
+<p>For each attempt generate y, compute w, hash its high bits with μ and turn the hash into a sparse challenge. Compute z and r0. Reject if the largest absolute centered coefficient of z reaches γ1−β or that of r0 reaches γ2−β. Next compute ct0 (challenge × low key bits), form hints; reject if ct0 reaches γ2 or too many hints are set. Otherwise serialize ctilde, z and h. Rejected candidates must never be leaked. This lab exposes only attempt counts and selected successful values; do not instrument production signing.</p>
+<h3 class="section-heading" id="why-signing-may-retry" tabindex="-1">Why signing may retry<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>The mask y is sampled widely, but adding c s₁ could bias the distribution of z near the edges. The norm check discards candidates close to those boundaries. A second condition controls low-bit perturbation, and the final conditions bound c t₀ and the number of hint bits. This is deliberate rejection sampling, not a network error. Rejected candidate data must not be exposed. For ML-DSA-65, the recorded accepted response norm 523568 is less than 524092; the hint weight 37 is below ω=55. The signature's 3309 bytes comprise a 48-byte challenge hash, five polynomials packed at 20 bits per coefficient (3200 bytes), and 55+6 bytes of hints. The number of attempts varies between runs.</p>
+<p>The pure-mode formatted message is M′=0x00 ∥ len(ctx) ∥ ctx ∥ M, with context length at most 255 bytes. Changing context changes the hashed message representative. The notebook uses pure ML-DSA, not HashML-DSA prehash mode.</p>
+<section class="lab" id="cell-25"><div class="lab-title">PYTHON LAB 13 · ML-DSA signing, verification and tampering <span style="float:right;font-weight:400">Notebook cell 26</span></div><details><summary>View executable Python code</summary><pre><code>class MLDSA(MLDSA):
+    def sign(self,sk,M,ctx=b'',rnd=None,trace=False):
+        rho,K,tr,s1,s2,t0=self.decode_sk(sk)
+        rnd=token_bytes(32) if rnd is None else rnd
+        if len(rnd)!=32: raise ValueError('rnd length')
+        mu=shake(tr+self.formatted(M,ctx),64); seed=shake(K+rnd+mu,64)
+        A=self.matrix(rho); nonce=0; attempts=0; rejects=Counter()
+        while True:
+            y=self.mask(seed,nonce); nonce+=self.l; attempts+=1
+            w=self.matvec(A,y); w1=self.high(w)
+            ctilde=shake(mu+vec_pack(w1,self.wb),self.clen); c=challenge(ctilde,self.tau)
+            cs1=self.mulvec(c,s1); cs2=self.mulvec(c,s2)
+            z=[add(p,v,QD) for p,v in zip(y,cs1)]
+            wcs2=[sub(p,v,QD) for p,v in zip(w,cs2)]; r0=self.low(wcs2)
+            if norm(z)&gt;=self.g1-self.beta or norm(r0)&gt;=self.g2-self.beta:
+                rejects['z/r0 bound']+=1; continue
+            ct0=self.mulvec(c,t0)
+            approx=[add(p,v,QD) for p,v in zip(wcs2,ct0)]
+            # MakeHint(-ct0, approx): high(approx-ct0) differs from high(approx)
+            h=[[int(a!=b) for a,b in zip(p,v)] for p,v in zip(self.high(wcs2),self.high(approx))]
+            weight=sum(map(sum,h))
+            if norm(ct0)&gt;=self.g2 or weight&gt;self.omega:
+                rejects['ct0/hint bound']+=1; continue
+            zb=vec_pack([[self.g1-centered(x,QD) for x in p] for p in z],self.zb)
+            sig=ctilde+zb+self.hint_pack(h)
+            if trace: print('attempts:',attempts,'rejects:',dict(rejects),'challenge hash:',ctilde.hex(),'z infinity norm:',norm(z),'hint weight:',weight)
+            return sig
+    def verify(self,pk,M,sig,ctx=b'',trace=False):
+        if len(pk)!=self.pklen or len(sig)!=self.siglen or len(ctx)&gt;255: return False
+        rho=pk[:32]; t1=vec_unpack(pk[32:],10,self.k)
+        cut=self.clen+32*self.zb*self.l; ctilde=sig[:self.clen]
+        z=[[self.g1-x for x in p] for p in vec_unpack(sig[self.clen:cut],self.zb,self.l)]
+        try: h=self.hint_unpack(sig[cut:])
+        except ValueError: return False
+        if norm(z)&gt;=self.g1-self.beta: return False
+        mu=shake(shake(pk,64)+self.formatted(M,ctx),64); c=challenge(ctilde,self.tau)
+        A=self.matrix(rho); az=self.matvec(A,z)
+        ct1=self.mulvec(c,[[x*8192 for x in p] for p in t1])
+        approx=[sub(p,v,QD) for p,v in zip(az,ct1)]
+        w1=[[usehint(bit,x,self.g2) for bit,x in zip(hp,p)] for hp,p in zip(h,approx)]
+        check=shake(mu+vec_pack(w1,self.wb),self.clen)
+        if trace: print('reconstructed challenge hash:',check.hex(),'match:',compare_digest(check,ctilde))
+        return compare_digest(check,ctilde)
+
+dsa=MLDSA(65); pk,sk=dsa.keygen(trace=True)
+M0=b'Approve change request CHG-0042'; sig=dsa.sign(sk,M0,trace=True)
+print('pk/sk/signature bytes:',len(pk),len(sk),len(sig))
+assert dsa.verify(pk,M0,sig,trace=True)
+assert not dsa.verify(pk,b'Approve change request CHG-0043',sig)
+assert not dsa.verify(pk,M0,bytes([sig[0]^1])+sig[1:])
+assert not dsa.verify(pk,M0,sig,ctx=b'other-context')
+print('Original accepted; modified message, signature and context rejected.')</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>rho: 47e317d4a40631cbbba2725759b90abcb648fa76cf1af1593fa1d2a43ae0d64e matrix: 6 5 256 s1[0][:8]: [0, 3, 3, -2, 0, 0, 2, -4] t1[0][:8]: [732, 331, 172, 250, 242, 798, 293, 162] t0[0][:8]: [-1655, -1520, -3208, -17, 2727, 3552, -1565, 3065]
+attempts: 1 rejects: {} challenge hash: a393c975830c837391dc4b04bc2dc3463a826c69a21c7113c5e2c6e0fc37018d8132d7ea81e4f84ecffc44768f244d86 z infinity norm: 523568 hint weight: 37
+pk/sk/signature bytes: 1952 4032 3309
+
+reconstructed challenge hash: a393c975830c837391dc4b04bc2dc3463a826c69a21c7113c5e2c6e0fc37018d8132d7ea81e4f84ecffc44768f244d86 match: True
+
+Original accepted; modified message, signature and context rejected.
+</pre></div></section>
+<h3 class="section-heading" id="4-5-verification-fips-204-algorithms-3-and-8" tabindex="-1">4.5 Verification (FIPS 204 algorithms 3 and 8)<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>Bob reconstructs the challenge c from ctilde and A from rho, hashes the same formatted message, and computes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mrow><mi>a</mi><mi>p</mi><mi>p</mi><mi>r</mi><mi>o</mi><mi>x</mi></mrow></msub><mo>=</mo><mi>A</mi><mi>z</mi><mo>−</mo><mi>c</mi><mrow><mo form="prefix" stretchy="true">(</mo><msub><mi>t</mi><mn>1</mn></msub><msup><mn>2</mn><mn>13</mn></msup><mo form="postfix" stretchy="true">)</mo></mrow></mrow><annotation encoding="application/x-tex">w_{approx}=Az-c(t_1 2^{13})</annotation></semantics></math>. Since <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mi>y</mi><mo>+</mo><mi>c</mi><msub><mi>s</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">z=y+cs_1</annotation></semantics></math> and <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>=</mo><mi>A</mi><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><msub><mi>s</mi><mn>2</mn></msub><mo>=</mo><msub><mi>t</mi><mn>1</mn></msub><msup><mn>2</mn><mn>13</mn></msup><mo>+</mo><msub><mi>t</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">t=As_1+s_2=t_1 2^{13}+t_0</annotation></semantics></math>, the expression becomes <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>y</mi><mo>−</mo><mi>c</mi><msub><mi>s</mi><mn>2</mn></msub><mo>+</mo><mi>c</mi><msub><mi>t</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">Ay-cs_2+ct_0</annotation></semantics></math>. The hint corrects the high bits, obtaining w1′. The verifier hashes μ and w1′ and checks whether it equals ctilde; it also checks canonical encoding and the response bound. No private key or random sampling is needed to verify.</p>
+<p>The signing key is never sent. The wide random mask and rejection sampling reduce leakage of secret coefficients through signatures. Forgery security relates to module lattice problems including Module-LWE and variants of Module-SIS (short integer solution). No known efficient quantum algorithm breaks these at approved parameters. The hash challenge also binds the signature to its exact message and context. These properties are not physical guarantees, and side-channel attacks or compromised signing keys remain serious threats.</p>
+<h3 class="section-heading" id="verification-algebra-worked-in-symbols" tabindex="-1">Verification algebra, worked in symbols<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>The public t₁ is an approximation to t=As₁+s₂ because the low part t₀ is omitted. The verifier computes A(y+cs₁)−c(t−t₀)=Ay−cs₂+ct₀. This differs from the signer's original w=Ay by a controlled perturbation. The hint lets the verifier recover the intended high bits. Hashing the reconstructed commitment with μ should reproduce the transmitted challenge hash; otherwise reject. The verifier additionally checks response bounds and canonical hint/encoding conditions. ML-DSA authenticity relies on a trusted public key and the presumed hardness of structured lattice problems, including Module-LWE and Module-SIS-related problems. A malicious signer who owns the private key can of course sign arbitrary messages.</p>
+<section class="lab" id="cell-27"><div class="lab-title">PYTHON LAB 14 · Test all ML-DSA levels <span style="float:right;font-weight:400">Notebook cell 28</span></div><details><summary>View executable Python code</summary><pre><code>for level in (44,65,87):
+    a=MLDSA(level); start=perf_counter(); p,s=a.keygen(); signature=a.sign(s,b'test all sizes')
+    assert a.verify(p,b'test all sizes',signature)
+    assert not a.verify(p,b'tampered',signature)
+    print(level,len(p),len(s),len(signature),f'{1000*(perf_counter()-start):.1f} ms')</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>44 1312 2560 2420 109.4 ms
+
+65 1952 4032 3309 123.4 ms
+
+87 2592 4896 4627 160.9 ms
+</pre></div></section>
+<h1 class="section-heading" id="5-cross-check-against-an-independent-real-implementation" tabindex="-1">5 · Cross-check against an independent real implementation<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h1>
+<p>Self-tests can hide matching bugs in both sender and receiver. Here we use OpenSSL's standard ML-KEM and ML-DSA implementation through Python's subprocess module. Only temporary files are created; keys are disposable. OpenSSL 3.5+ is needed. The DER public-key container (SPKI) is not the raw FIPS public key; the helper uses the generated DER prefix to replace the trailing raw key with another same-size key for a cross-check. This is a lab convenience, not a general ASN.1 parser.</p>
+<ul>
+<li>ML-KEM: Python encapsulates to OpenSSL's public key; OpenSSL decapsulates. OpenSSL also encapsulates to Python's public key; Python decapsulates.</li>
+<li>ML-DSA: Python verifies an OpenSSL signature; OpenSSL verifies a Python signature. This validates the real formats and equations across implementations for the selected parameter sets, not a formal ACVP/CAVP certification.</li>
+</ul>
+<p>On older OpenSSL releases, unsupported listing commands are detected and this optional test is skipped. The core Python implementation does not depend on the OpenSSL command-line executable.</p>
+<h3 class="section-heading" id="reproducing-the-interoperability-checks-on-windows" tabindex="-1">Reproducing the interoperability checks on Windows<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>Run the following in a terminal before enabling optional interoperability experiments:</p>
+<pre><code class="language-powershell">where.exe openssl
+openssl version
+openssl list -kem-algorithms
+openssl list -signature-algorithms
+</code></pre>
+<p>OpenSSL 1.1.1j does not recognize the KEM listing option. OpenSSL 3.5 or a later supported release with the relevant algorithms available can execute these interoperability checks. The corrected local notebook detects unsupported listing commands and skips the tests. A skipped test is not a pass. The native Python KEM and signature cells need no OpenSSL CLI. The recorded OpenSSL results below are from the original saved execution, not a new Windows test. For official installer information, consult the OpenSSL project website. Formal validation would require NIST test vectors and broader tests; interoperability of two selected parameter sets is useful evidence but not certification.</p>
+<section class="lab" id="cell-29"><div class="lab-title">PYTHON LAB 15 · Optional OpenSSL interoperability <span style="float:right;font-weight:400">Notebook cell 30</span></div><details><summary>View executable Python code</summary><pre><code>import shutil, subprocess, tempfile
+from pathlib import Path
+
+OPENSSL = shutil.which('openssl')
+
+def oss(*args):
+    # Actual interoperability commands remain strict: failures must not be hidden.
+    r = subprocess.run([OPENSSL, *map(str, args)], capture_output=True, check=True)
+    return r.stdout
+
+def openssl_supports(list_option, algorithm):
+    """An optional capability check; older/missing OpenSSL must not stop the notebook."""
+    if not OPENSSL:
+        print('OpenSSL executable not found on PATH.')
+        return False
+    try:
+        result = subprocess.run([OPENSSL, 'list', list_option],
+                                capture_output=True, check=False, timeout=15)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        print(f'OpenSSL capability check unavailable: {exc}')
+        return False
+    if result.returncode != 0:
+        detail = result.stderr.decode(errors='replace').strip().splitlines()
+        print(f'OpenSSL does not support {list_option} (exit {result.returncode}).')
+        if detail:
+            print(detail[0])
+        return False
+    return algorithm.encode().lower() in result.stdout.lower()
+
+if openssl_supports('-kem-algorithms', 'ML-KEM-768') and openssl_supports('-signature-algorithms', 'ML-DSA-65'):
+    print(oss('version').decode().strip())
+    with tempfile.TemporaryDirectory() as folder:
+        f=Path(folder); pem=f/'key.pem'; der=f/'pub.der'; mine=f/'mine.der'; cipher=f/'ct'; secret=f/'secret'; msg=f/'msg'; sg=f/'sig'
+        oss('genpkey','-algorithm','ML-KEM-768','-out',pem)
+        oss('pkey','-in',pem,'-pubout','-outform','DER','-out',der)
+        raw=der.read_bytes(); external_ek=raw[-kem.pklen:]
+        key,c=kem.encaps(external_ek); cipher.write_bytes(c)
+        oss('pkeyutl','-decap','-inkey',pem,'-in',cipher,'-secret',secret)
+        assert secret.read_bytes()==key
+        mine.write_bytes(raw[:-kem.pklen]+ek)
+        oss('pkeyutl','-encap','-pubin','-keyform','DER','-inkey',mine,'-out',cipher,'-secret',secret)
+        assert kem.decaps(dk,cipher.read_bytes())==secret.read_bytes()
+        print('ML-KEM-768 interoperability: PASS (both directions)')
+        oss('genpkey','-algorithm','ML-DSA-65','-out',pem)
+        oss('pkey','-in',pem,'-pubout','-outform','DER','-out',der)
+        raw=der.read_bytes(); external_pk=raw[-dsa.pklen:]; msg.write_bytes(M0)
+        oss('pkeyutl','-sign','-inkey',pem,'-rawin','-in',msg,'-out',sg)
+        assert dsa.verify(external_pk,M0,sg.read_bytes())
+        mine.write_bytes(raw[:-dsa.pklen]+pk); sg.write_bytes(sig)
+        oss('pkeyutl','-verify','-pubin','-keyform','DER','-inkey',mine,'-rawin','-in',msg,'-sigfile',sg)
+        print('ML-DSA-65 interoperability: PASS (both directions)')
+else:
+    print('Optional cross-check skipped: OpenSSL with ML-KEM and ML-DSA support is required.')</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>OpenSSL 3.5.5 27 Jan 2026 (Library: OpenSSL 3.5.5 27 Jan 2026)
+
+ML-KEM-768 interoperability: PASS (both directions)
+ML-DSA-65 interoperability: PASS (both directions)
+</pre></div></section>
+<h1 class="section-heading" id="6-combine-kem-signatures-aes-256-gcm" tabindex="-1">6 · Combine KEM + signatures + AES-256-GCM<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h1>
+<p>A practical analogy is two data-center gateways exchanging a session key. Alice has an ephemeral ML-KEM public key and a trusted long-term ML-DSA signing key. Bob verifies the signed KEM key before encapsulating; otherwise a man-in-the-middle could substitute a key. Alice and Bob derive a traffic key from the KEM secret and transcript using HKDF-SHA256, then encrypt data using AES-256-GCM. AES-GCM authenticates ciphertext with an authentication tag. The nonce must never repeat under the same traffic key.</p>
+<p>This is <strong>only a one-way-authenticated teaching flow</strong>, not a complete TLS/IPsec protocol: Bob is not authenticated to Alice, replay handling, mutual key confirmation, negotiation, credential validation and forward-secret lifecycle are omitted. Production deployments should use supported standardized protocols, validated modules where required, and not these handwritten routines. A hybrid ECDH+ML-KEM exchange needs a specified robust combiner; don't simply concatenate or XOR secrets without a protocol specification.</p>
+<h3 class="section-heading" id="example-protecting-a-data-center-replication-block" tabindex="-1">Example: protecting a data-center replication block<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<ol>
+<li>Alice creates an ephemeral ML-KEM-768 key pair and signs the encapsulation key using ML-DSA-65. Bob checks the signature with Alice's already trusted verification key.</li>
+<li>Bob encapsulates and sends c. Alice decapsulates. Both obtain K; an application derives a traffic key using HKDF-SHA256 with a transcript hash as context.</li>
+<li>The sender encrypts a data block using AES-256-GCM with a unique nonce and associated data. The receiver verifies the GCM tag before accepting plaintext.</li>
+<li>A modified ciphertext or tag causes authenticated decryption failure. The KEM ciphertext and symmetric data ciphertext are different objects.</li>
+</ol>
+<p>This teaching flow authenticates Alice only. It omits Bob's authentication, negotiated transcript confirmation, replay protection, key update, failure handling and protocol-defined hybrid combiners. For production, use a supported authenticated protocol and audited library. Do not replace a storage system's native replication encryption with the notebook directly.</p>
+<section class="lab" id="cell-31"><div class="lab-title">PYTHON LAB 16 · Authenticated KEM and AES-GCM example <span style="float:right;font-weight:400">Notebook cell 32</span></div><details><summary>View executable Python code</summary><pre><code># Optional AES-GCM demonstration, uses pip package cryptography if installed.
+try:
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.exceptions import InvalidTag
+except ImportError:
+    print('Optional AES demo skipped: install cryptography to run it.')
+else:
+    alice_ek,alice_dk=kem.keygen()
+    session_id=token_bytes(32)
+    signed_transcript=b'PQC teaching v1|ML-KEM-768|'+session_id+alice_ek
+    auth=dsa.sign(sk,signed_transcript,ctx=b'gateway-key')
+    assert dsa.verify(pk,signed_transcript,auth,ctx=b'gateway-key') # pk is assumed trusted
+    bob_secret,wire_ct=kem.encaps(alice_ek); alice_secret=kem.decaps(alice_dk,wire_ct)
+    def derive(secret):
+        return HKDF(algorithm=hashes.SHA256(),length=32,salt=H(signed_transcript+wire_ct),info=b'PQC teaching v1 Bob-&gt;Alice').derive(secret)
+    bob_key=derive(bob_secret); alice_key=derive(alice_secret); assert bob_key==alice_key
+    nonce=token_bytes(12); aad=H(signed_transcript+wire_ct); payload=b'Example replication block #42'
+    encrypted=AESGCM(bob_key).encrypt(nonce,payload,aad)
+    assert AESGCM(alice_key).decrypt(nonce,encrypted,aad)==payload
+    print('Encrypted payload + tag:',encrypted.hex()); print('Recovered:',payload.decode())
+    try: AESGCM(alice_key).decrypt(nonce,encrypted[:-1]+bytes([encrypted[-1]^1]),aad)
+    except InvalidTag: print('Tampering detected by AES-GCM authentication tag.')</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>Encrypted payload + tag: c3d364045ac1d7ce44a02fb324a595016ad75530adb53bab94c84e61624be1411622c8482ba9eb2c471087ef01
+Recovered: Example replication block #42
+Tampering detected by AES-GCM authentication tag.
+</pre></div></section>
+<h1 class="section-heading" id="7-other-nist-approaches-slh-dsa-and-hqc" tabindex="-1">7 · Other NIST approaches: SLH-DSA and HQC<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h1>
+<h3 class="section-heading" id="7-1-slh-dsa-fips-205-stateless-hash-based-signatures" tabindex="-1">7.1 SLH-DSA (FIPS 205): stateless hash-based signatures<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>SLH-DSA (SPHINCS+) avoids lattice assumptions. Secret seeds generate many one-time signing keys and a public Merkle-tree root. In outline: (1) generate secret seed, secret PRF seed and public seed; derive public root, (2) use message-dependent randomness and hashing to choose a FORS tree position and message indices, (3) FORS signs the digest, (4) a hypertree of WOTS+ and Merkle authentication paths links the FORS public key to the trusted root, (5) verifier reconstructs that root and compares. No state counter needs to be kept between signatures. Hash functions and domain separation provide computational resistance to known classical and quantum attacks; parameters account for hash attacks. Signatures are typically larger than ML-DSA.</p>
+<p>Toy Merkle proof: knowledge of a leaf and sibling hashes permits reconstruction of a trusted root. This is <strong>not</strong> a full SLH-DSA signature.</p>
+<h3 class="section-heading" id="merkle-tree-example" tabindex="-1">Merkle tree example<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>For four leaves L₀…L₃, form h₀=H(L₀), h₁=H(L₁), h₂=H(L₂), h₃=H(L₃). Combine pairs and hash again to form the root. A proof for L₁ contains h₀ and H(h₂∥h₃), along with position information. The verifier reconstructs the root without the other leaves. SLH-DSA adds FORS, WOTS+ and a hypertree with domain-separated hashing; the Merkle example alone is not a digital signature. Its different mathematical foundation diversifies reliance on structured lattices.</p>
+<section class="lab" id="cell-33"><div class="lab-title">PYTHON LAB 17 · Merkle proof <span style="float:right;font-weight:400">Notebook cell 34</span></div><details><summary>View executable Python code</summary><pre><code>def leaf(x): return H(b'leaf'+x)
+def node(a,b): return H(b'node'+a+b)
+leaves=[leaf(bytes([i])) for i in range(4)]
+left,right=node(*leaves[:2]),node(*leaves[2:]); root=node(left,right)
+proof=[leaves[1],right]
+assert node(node(leaf(bytes([0])),proof[0]),proof[1])==root
+assert node(node(leaf(bytes([9])),proof[0]),proof[1])!=root
+print('Merkle proof reconstructed root:',root.hex())</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>Merkle proof reconstructed root: eb41fbe3656827d59e06a7da7bba21af1a5c13c8cb12962e0fa2ba2a88156cad
+</pre></div></section>
+<section class="lab" id="cell-34"><div class="lab-title">PYTHON LAB 18 · Optional native SLH-DSA <span style="float:right;font-weight:400">Notebook cell 35</span></div><details><summary>View executable Python code</summary><pre><code># Actual SLH-DSA signature lab if OpenSSL supports it
+if openssl_supports('-signature-algorithms', 'SLH-DSA-SHA2-128s'):
+    with tempfile.TemporaryDirectory() as folder:
+        f=Path(folder); key=f/'key.pem'; pub=f/'pub.pem'; m=f/'m'; sigfile=f/'s'
+        m.write_bytes(b'Hash-based signature demonstration')
+        oss('genpkey','-algorithm','SLH-DSA-SHA2-128s','-out',key)
+        oss('pkey','-in',key,'-pubout','-out',pub)
+        oss('pkeyutl','-sign','-rawin','-inkey',key,'-in',m,'-out',sigfile)
+        oss('pkeyutl','-verify','-rawin','-pubin','-inkey',pub,'-in',m,'-sigfile',sigfile)
+        print('Actual SLH-DSA-SHA2-128s verified; signature bytes:',sigfile.stat().st_size)
+else: print('Optional SLH-DSA lab skipped: supported OpenSSL required.')</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>Actual SLH-DSA-SHA2-128s verified; signature bytes: 7856
+</pre></div></section>
+<h3 class="section-heading" id="7-2-hqc-hamming-quasi-cyclic-key-encapsulation" tabindex="-1">7.2 HQC: Hamming Quasi-Cyclic key encapsulation<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>HQC is a second KEM selected by NIST in March 2025 for standardization. It is code-based, giving a mathematical alternative if a serious weakness in structured lattices is found. The following describes its underlying encryption idea, not a final FIPS implementation.</p>
+<p>Binary polynomials are added by XOR and multiplied cyclically modulo <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mi>n</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">X^n-1</annotation></semantics></math>. Secret sparse vectors x,y have small Hamming weight (number of ones). Publish random h and s=x+h·y. For a message encoded by an error-correcting code C, choose sparse r1,r2,e; send u=r1+h·r2 and v=C(m)+s·r2+e (in practice the codeword component may be truncated to the prescribed length). Receiver computes v−u·y = C(m)+x·r2−r1·y+e. Over GF(2), minus equals plus. The remaining errors can be corrected if sufficiently small. A KEM wrapper derives and checks encapsulation randomness and performs ciphertext validation/implicit rejection according to the chosen specification. Security relates to difficult quasi-cyclic syndrome-decoding problems, not RSA factoring or Module-LWE. No known efficient quantum solution at selected parameters; quantum information-set decoding does offer speedups that must be included in security estimates.</p>
+<p>Toy demonstration below uses a repetition code only to show correction, <strong>not HQC's actual code, parameters or KEM</strong>.</p>
+<h3 class="section-heading" id="why-binary-decoding-is-a-different-assumption" tabindex="-1">Why binary decoding is a different assumption<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>HQC uses binary polynomials and sparse errors rather than modular short polynomial coefficients. For any bit, XOR is addition modulo 2: 1 XOR 1=0. In the toy repetition code, a word with one flipped bit can still be decoded by majority voting. The actual HQC scheme uses a much more sophisticated code and parameter set. The toy notebook cell is useful for seeing cancellation and correction, not for claiming full HQC implementation or security. NIST selected HQC for standardization in March 2025; consult the current NIST project for final publication status.</p>
+<section class="lab" id="cell-36"><div class="lab-title">PYTHON LAB 19 · Toy code-based error correction <span style="float:right;font-weight:400">Notebook cell 37</span></div><details><summary>View executable Python code</summary><pre><code>def xor(a,b): return [x^y for x,y in zip(a,b)]
+def cyclic(a,b):
+    n=len(a); out=[0]*n
+    for i,x in enumerate(a):
+        for j,y in enumerate(b): out[(i+j)%n]^=x&amp;y
+    return out
+n=15; x=[0]*n; y=[0]*n; r1=[0]*n; r2=[0]*n; e=[0]*n
+x[1]=y[2]=r1[3]=r2[4]=e[8]=1
+h=[Random(i).randrange(2) for i in range(n)]; s=xor(x,cyclic(h,y))
+bit=1; code=[bit]*n; u=xor(r1,cyclic(h,r2)); v=xor(xor(code,cyclic(s,r2)),e)
+w=xor(v,cyclic(u,y)); errors=xor(w,code); decoded=int(sum(w)&gt;n//2)
+print('Public h,s:',h,s,'\nReceived u,v:',u,v,'\nResidual error weight:',sum(errors),'decoded:',decoded)
+assert decoded==bit</code></pre></details><div class="output"><strong>Recorded notebook output</strong><pre>Public h,s: [1, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0] [1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0, 1, 1] 
+Received u,v: [1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 1, 0, 1, 0] [0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 1, 0, 1] 
+Residual error weight: 1 decoded: 1
+</pre></div></section>
+<h1 class="section-heading" id="8-compare-the-approaches-and-threats" tabindex="-1">8 · Compare the approaches and threats<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h1>
+<div class="table-wrap"><table class="report-table">
+<thead>
+<tr>
+<th>Topic</th>
+<th>ML-KEM</th>
+<th>ML-DSA</th>
+<th>SLH-DSA</th>
+<th>HQC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Goal</td>
+<td>Key establishment</td>
+<td>Authentication/signatures</td>
+<td>Authentication/signatures</td>
+<td>Key establishment</td>
+</tr>
+<tr>
+<td>Main math</td>
+<td>Module-LWE</td>
+<td>Module-LWE / short-vector-related problems</td>
+<td>Hash-based trees and one-time signatures</td>
+<td>Quasi-cyclic decoding</td>
+</tr>
+<tr>
+<td>Shor directly applicable?</td>
+<td>No known reduction</td>
+<td>No known reduction</td>
+<td>No</td>
+<td>No known reduction</td>
+</tr>
+<tr>
+<td>Is confidentiality provided?</td>
+<td>Shared key for a symmetric cipher</td>
+<td>No</td>
+<td>No</td>
+<td>Shared key for a symmetric cipher</td>
+</tr>
+<tr>
+<td>Standard</td>
+<td>FIPS 203</td>
+<td>FIPS 204</td>
+<td>FIPS 205</td>
+<td>Selected, standardization ongoing</td>
+</tr>
+</tbody>
+</table></div>
+<p>Quantum resistance is not the same as unconditional security. Watch for: compromised endpoint, bad random-number generation, side channels (timing, power, cache), fault injection, untrusted public keys, incorrect encoding, downgrade attacks, replay, key reuse and protocol misuse. Use authenticated key establishment, crypto agility, trusted certificate chains and current approved implementations. Neither PQC nor QKD alone solves all endpoint and authentication risks.</p>
+<h3 class="section-heading" id="experiments-for-independent-study" tabindex="-1">Experiments for independent study<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<ol>
+<li>Change the toy LWE noise distribution and the number of equations; observe candidate count.</li>
+<li>Change ML-KEM level and examine sizes and timing. Re-run with the same d,z,m to reproduce a ciphertext; only use fixed seeds in experiments.</li>
+<li>Modify ciphertext length vs one bit: distinguish explicit format rejection from implicit rejection of a correctly sized ciphertext.</li>
+<li>Run ML-DSA signing repeatedly and observe how attempts vary. Try a different context. Try deterministic mode (<code>rnd=bytes(32)</code>) twice; signatures should match.</li>
+<li>Verify a signature with a different public key. Explain why verification fails.</li>
+<li>Explain why using AES-256 does not make an RSA-based key exchange post-quantum secure.</li>
+<li>Compare QKD's physical channel assumptions with PQC's computational assumptions. Identify where authentication is required in both.</li>
+</ol>
+<h3 class="section-heading" id="references-and-further-reading" tabindex="-1">References and further reading<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<ul>
+<li><a href="https://doi.org/10.6028/NIST.FIPS.203">NIST FIPS 203 — ML-KEM</a>, especially Sections 4–7, algorithms 13–21 and parameter tables.</li>
+<li><a href="https://doi.org/10.6028/NIST.FIPS.204">NIST FIPS 204 — ML-DSA</a>, Sections 5–7, algorithms 1–8 and arithmetic/encoding routines.</li>
+<li><a href="https://doi.org/10.6028/NIST.FIPS.205">NIST FIPS 205 — SLH-DSA</a>.</li>
+<li><a href="https://csrc.nist.gov/News/2025/hqc-announced-as-a-4th-round-selection">NIST HQC selection announcement</a>.</li>
+<li><a href="https://csrc.nist.gov/pubs/sp/800/227/final">NIST SP 800-227 — Recommendations for KEMs</a>.</li>
+<li><a href="https://csrc.nist.gov/Projects/Post-Quantum-Cryptography">NIST PQC project and status</a>.</li>
+<li><a href="https://docs.openssl.org/3.5/man1/openssl-pkeyutl/">OpenSSL 3.5 pkeyutl</a>.</li>
+<li>Further educational source reading: <a href="https://github.com/GiacomoPope/kyber-py">kyber-py</a>, <a href="https://github.com/GiacomoPope/dilithium-py">dilithium-py</a>. Neither is needed for this notebook.</li>
+</ul>
+<p>The handwritten code above is an original educational implementation following the NIST mathematical specifications. Only functional and interoperability tests are performed, not formal security analysis or certification.</p>
+<h3 class="section-heading" id="engineering-checklist-for-migration" tabindex="-1">Engineering checklist for migration<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>Identify RSA/ECC dependencies in TLS, VPN, storage replication, backups, certificate authorities and software signing. Prioritize long-lived confidential data. Select supported quantum-resistant modes and trust models, account for handshake and signature size changes, test interoperability and failover, and monitor crypto-agility. A hybrid exchange should use a standardized combiner. QKD uses a physical quantum channel and requires authenticated classical communication; PQC uses classical networks and mathematical hardness assumptions. Neither substitutes for secure endpoints or correct key lifecycle management.</p>
+<h3 class="section-heading" id="conclusions" tabindex="-1">Conclusions<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h3>
+<p>The notebook builds the core ML-KEM and ML-DSA operations from modular polynomial arithmetic and shows valid and tampered cases. It introduces two alternative families to illustrate diversity. The reported results demonstrate selected functional checks and independent interoperability, but do not establish resistance to side channels, formal conformance, or a proof of future quantum security. The appropriate outcome is a reproducible learning resource, not a production cryptographic module.</p>
+<h1 class="section-heading" id="results" tabindex="-1">Consolidated results and interpretation<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h1><div class="table-wrap"><table class="report-table"><thead><tr><th>Experiment</th><th>Recorded outcome</th><th>Meaning / limitation</th></tr></thead><tbody><tr><td>ML-KEM 512 / 768 / 1024</td><td>Matching 32-byte shared secrets</td><td>Functional round trip at all three parameter sets</td></tr><tr><td>ML-KEM modified ciphertext</td><td>Different secret on modified ciphertext; malformed length rejected</td><td>Demonstrates implicit rejection vs input validation</td></tr><tr><td>ML-DSA 44 / 65 / 87</td><td>Verification succeeds for valid messages</td><td>Functional signature tests, not a security proof</td></tr><tr><td>ML-DSA tampering</td><td>Modified message, signature and context rejected</td><td>Authentication and integrity checks</td></tr><tr><td>OpenSSL 3.5.5</td><td>ML-KEM-768 and ML-DSA-65: both directions pass</td><td>Saved lab execution; optional, requires compatible CLI</td></tr><tr><td>AES-GCM</td><td>Original replication block recovered; tampering detected</td><td>Teaching composition, not full authenticated network protocol</td></tr><tr><td>SLH-DSA-SHA2-128s</td><td>7856-byte signature verified</td><td>Native OpenSSL optional lab, not handwritten full SLH-DSA</td></tr><tr><td>HQC</td><td>Toy repetition-code result recovered</td><td>Illustrates code correction only</td></tr></tbody></table></div><p>Timings in the output are machine-specific and not standardized benchmarks. Randomized keys and outputs change across runs. The report reproduces results saved in the corrected local companion notebook; no new performance or certification claim is made.</p><h1 class="section-heading" id="further" tabindex="-1">Further work and reproducibility<a aria-label="Back to contents" class="back-to-contents" href="#contents">↑ Contents</a></h1><p>For subsequent study, add official NIST ACVP vector tests, randomized property tests, independent benchmarks and memory profiling; implement a supported hybrid key-establishment protocol using a vetted library; compare key lifecycles in PQC and QKD systems. Do not use this handwritten Python code for real secrets. It is not constant-time, audited or FIPS-validated.</p><p>Generative AI was used to help prepare this learning report and notebook explanations. The primary normative sources are the NIST standards listed above; users should check the original specifications and their errata.</p><p>Official resources: <a href="https://csrc.nist.gov/Projects/Post-Quantum-Cryptography">NIST PQC project and standardization status</a> · <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203 and errata</a> · <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204 and errata</a> · <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a> · <a href="https://docs.openssl.org/3.5/man1/openssl-pkeyutl/">OpenSSL pkeyutl reference</a>.</p><section class="author-section" aria-labelledby="about-the-author"><h1 class="section-heading" id="about-the-author" tabindex="-1">About the author — Limnesh Augustine<a class="back-to-contents" href="#contents">↑ Contents</a></h1><div class="author-panel"><div class="smallcaps">ENGINEERING · QUANTUM TECHNOLOGIES · ART · AVIATION</div><p><strong>Limnesh Augustine</strong> is an <strong>Electronics and Communication Engineer (BTech)</strong> and <strong>Project Manager at Gulf Business Machines (GBM), Bahrain</strong>, with over two decades of IT experience. He previously served as <strong>Head of IT</strong> for the Works Directorate and subsequently the Planning &amp; Future Systems Directorate at the <strong>Ministry of Interior, Bahrain</strong>, until 2019.</p><p>Beyond technology, he is an internationally recognized <strong>3D anamorphic artist</strong>, a multiple <strong>Guinness World Record holder</strong> (Bahrain and USA), recipient of Italy’s <strong>Madonnari title</strong>, and an <strong>EASA-licensed Private Pilot (Airplane)</strong>. His creative work includes collaborations with <strong>FAO, UNDP, WHO and WWF</strong> and participation in UN-related initiatives. Explore his art at <strong><a href="https://3dcouple.com/" rel="noopener noreferrer" target="_blank">3DCouple.com</a></strong> and his aviation learning project at <strong><a href="https://www.atcspeak.com" rel="noopener noreferrer" target="_blank">ATCSpeak</a></strong>.</p><p>His interests span <strong>Quantum computing, Quantum communication, QKD, free-space optics and AI</strong>. He has completed postgraduate studies in Quantum Communications at <strong>IIT Delhi</strong>, presented a <strong>2025 IEEE paper</strong> on AI-based art evaluation, and won the <strong>2019 Hacking (CTF) competition</strong> organized by CID, Ministry of Interior, Bahrain.</p><p class="author-links"><a href="https://github.com/limnesh" target="_blank" rel="noopener noreferrer">GitHub profile ↗</a> <span>·</span> <a href="mailto:limnesh@gmail.com">limnesh@gmail.com</a></p></div></section><section aria-labelledby="related-projects"><h1 class="section-heading" id="related-projects" tabindex="-1">Other projects and references<a class="back-to-contents" href="#contents">↑ Contents</a></h1><p>Explore the related quantum security studies, practical demonstrations and other projects by the author.</p><div class="related-grid"><article class="related-card"><h3>DIY BB84 Quantum Key Distribution — ESP32</h3><p>Classical-optics educational demonstration of BB84, optical calibration, QBER and Alice–Bob key agreement.</p><a href="https://limnesh.github.io/QKDDevicesDIY/" target="_blank" rel="noopener noreferrer">Explore the hardware demonstration ↗</a></article><article class="related-card"><h3>MeetICT &amp; BITEX 2026 — Quantum Security 101</h3><p>Quantum security workshop and educational resources.</p><a href="https://github.com/limnesh/bitex" target="_blank" rel="noopener noreferrer">GitHub · limnesh/bitex ↗</a></article><article class="related-card"><h3>DPS-QKD over Free-Space Optical Channels — Project Report</h3><p>DPS-QKD modelling over terrestrial FSO links, turbulence, ML-assisted optimization and trusted satellite relays.</p><a href="https://limnesh.github.io/QuantumKeyDistribution-DPS/DPS_QKD_FSO_Project_Report_v1.0.html" target="_blank" rel="noopener noreferrer">Read the research report ↗</a></article><article class="related-card"><h3>QKD over Free-Space Optical Communication — Project Report</h3><p>Free-space optical QKD project report.</p><a href="https://limnesh.github.io/QuantumKeyDistribution-FSO/QKD_FSO_Project_Report-v1.0.html" target="_blank" rel="noopener noreferrer">Read the project report ↗</a></article><article class="related-card"><h3>3D Couple — Art that changes perspective</h3><p>International 3D anamorphic art and creative projects.</p><a href="https://3dcouple.com/" target="_blank" rel="noopener noreferrer">Visit 3dcouple.com ↗</a></article><article class="related-card"><h3>ATCSpeak — Aviation communication practice</h3><p>Aviation radio communication learning and practice.</p><a href="https://www.atcspeak.com" target="_blank" rel="noopener noreferrer">Visit ATCSpeak ↗</a></article></div><p class="note">Related projects are provided for further exploration; the normative cryptographic references remain in the technical references section above.</p></section></main><footer class="web-footer"><span>Post-Quantum Cryptography · Technical study report v1.1 · <a href="#about-the-author">Limnesh Augustine</a></span><span><a href="https://github.com/limnesh/PQC-PostQuantumCryptography">Source repository</a> · 1 December 2026</span></footer></div><a aria-label="Back to top" class="top-link" href="#top">↑</a><script>const f=document.getElementById('toc-filter');f.addEventListener('input',()=>{let q=f.value.toLowerCase().trim();document.querySelectorAll('.toc-major').forEach(m=>{let a=m.firstElementChild;let direct=a.textContent.toLowerCase().includes(q);let found=false;m.querySelectorAll('.toc-sub li').forEach(li=>{let match=direct||li.textContent.toLowerCase().includes(q);li.classList.toggle('toc-hidden',!match);found=found||match});m.classList.toggle('toc-hidden',!direct&&!found)})});</script></body></html>
